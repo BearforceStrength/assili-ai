@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#0b0d0c"/><g transform="translate(256 256) scale(.84)">
+  <defs>
+    <path id="lens" d="M0-67.8A300 300 0 0 1 190 0A300 300 0 0 1-190 0A300 300 0 0 1 0-67.8Z"/>
+    <clipPath id="over"><rect x="0" y="-256" width="256" height="256"/><rect x="-256" y="0" width="256" height="256"/></clipPath>
+  </defs>
+  <circle r="208" fill="none" stroke="#3ddc84" stroke-width="30"/>
+  <g fill="none" stroke-linejoin="round">
+    <use href="#lens" transform="rotate(45)" stroke="#0b0d0c" stroke-width="70"/>
+    <use href="#lens" transform="rotate(45)" stroke="#3ddc84" stroke-width="32"/>
+    <use href="#lens" transform="rotate(-45)" stroke="#0b0d0c" stroke-width="70"/>
+    <use href="#lens" transform="rotate(-45)" stroke="#3ddc84" stroke-width="32"/>
+    <g clip-path="url(#over)">
+      <use href="#lens" transform="rotate(45)" stroke="#0b0d0c" stroke-width="70"/>
+      <use href="#lens" transform="rotate(45)" stroke="#3ddc84" stroke-width="32"/>
+    </g>
+  </g>
+  <path d="M0-70L16-16L70 0L16 16L0 70L-16 16L-70 0L-16-16Z" fill="#3ddc84"/>
+</g></svg>

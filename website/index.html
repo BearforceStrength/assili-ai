@@ -3,234 +3,565 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assili AI: free AI for code, games, websites and pictures</title>
-<meta name="description" content="Assili AI is a free desktop app for chat, code, games, websites and pictures. It works with no key, using AI that runs on your own computer.">
-<meta name="theme-color" content="#fafaff">
+<title>Assili AI: free AI that builds games, websites and pictures</title>
+<meta name="description" content="Assili AI is a free app for Windows, Mac, Linux and phones. Chat, write code, and build games, websites and pictures. It works with no key.">
+<meta name="theme-color" content="#0b0d0c">
 <meta property="og:title" content="Assili AI">
-<meta property="og:description" content="Free AI for chat, code, games, websites and pictures. No key needed.">
-
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/logo.svg">
+<meta property="og:description" content="Free AI that builds games, websites and pictures with you. No key needed.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
 <style>
-:root{--bg:#fafaff;--ink:#14142b;--muted:#5b5b77;--card:#fff;--line:#e6e6f2;--blue:#0a84ff;--violet:#5856d6}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-a{color:var(--blue)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
-.brand img{width:34px;height:34px;border-radius:9px}
-nav .links a{margin-left:20px;text-decoration:none;color:var(--muted);font-size:15px}
-nav .links a:hover{color:var(--ink)}
-.hero{text-align:center;padding:64px 0 40px}
-.hero img{width:96px;height:96px;border-radius:24px;box-shadow:0 18px 50px -12px rgba(10,132,255,.45)}
-h1{font-size:clamp(34px,6vw,56px);line-height:1.08;letter-spacing:-.02em;margin:26px auto 14px;max-width:780px}
-.grad{background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:19px;color:var(--muted);max-width:640px;margin:0 auto 30px}
-.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;cursor:pointer}
-.btn.primary{background:var(--blue);color:#fff}
-.btn.primary:hover{background:#0070e0}
-.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
-.btn[aria-disabled=true]{opacity:.55;cursor:default}
-.small{font-size:13.5px;color:var(--muted);margin-top:14px}
-.chat{max-width:720px;margin:48px auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 70px -30px rgba(20,20,60,.25);overflow:hidden;text-align:left}
-.bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
-.msgs{padding:22px;display:flex;flex-direction:column;gap:12px}
-.m{max-width:80%;padding:10px 14px;border-radius:16px;font-size:15px}
-.m.u{align-self:flex-end;background:var(--blue);color:#fff}
-.m.a{align-self:flex-start;background:#f1f1f8}
-.m.a small{display:block;color:var(--blue);font-size:12px;margin-bottom:4px}
-section{padding:64px 0}
-h2{font-size:32px;letter-spacing:-.01em;margin:0 0 10px;text-align:center}
-.sub{color:var(--muted);text-align:center;max-width:620px;margin:0 auto 36px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.g3{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.card .ic{font-size:24px}
-.card h3{margin:10px 0 6px;font-size:17px}
-.card p{margin:0;color:var(--muted);font-size:15px}
-.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.dl .card h3{margin-top:0}
-.dl ul{padding-left:18px;margin:10px 0 0;color:var(--muted);font-size:14.5px}
-.note{background:#eef5ff;border:1px solid #cfe3ff;border-radius:14px;padding:16px 18px;color:#1c3d6e;font-size:15px;max-width:760px;margin:26px auto 0}
-.steps{counter-reset:s;list-style:none;padding:0;max-width:680px;margin:0 auto}
-.steps li{counter-increment:s;position:relative;padding:0 0 18px 48px}
-.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
-.steps b{display:block}
-.steps span{color:var(--muted);font-size:15px}
-footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
-@media (max-width:600px){nav .links a:not(:last-child){display:none}}
+:root{
+  --bg:#0b0d0c;--bg2:#0e1110;--panel:#131715;--panel2:#181d1a;--line:#232a26;--line2:#2e3732;
+  --text:#e4eae6;--muted:#8b9690;--dim:#5f6964;--accent:#3ddc84;--accent-ink:#04140b;--blue:#5aa9ff;
+  --ease:cubic-bezier(0.23,1,0.32,1);
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.label{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.label::before{content:"// ";color:var(--dim)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 
-/* Scroll motion: transform and opacity only, ease-out, short, and off for reduced motion. */
-:root{--ease-out:cubic-bezier(.22,1,.36,1)}
-.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--blue),var(--violet));transform-origin:0 50%;transform:scaleX(var(--p,0))}
-nav{position:sticky;top:0;z-index:20;transition:padding .3s var(--ease-out)}
-.navbg{position:sticky;top:0;z-index:20;background:rgba(250,250,255,0);transition:background .3s,box-shadow .3s;-webkit-backdrop-filter:saturate(1.4) blur(0);backdrop-filter:saturate(1.4) blur(0)}
-.navbg.stuck{background:rgba(250,250,255,.78);box-shadow:0 1px 0 var(--line);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
-.navbg.stuck nav{padding:10px 0}
-.js .rv{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out);transition-delay:calc(var(--i,0)*70ms)}
-.js .rv.in{opacity:1;transform:none}
-.js .hero .rv{transition-duration:.9s}
-.card{transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out),border-color .25s}
-@media (hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px rgba(20,20,80,.35);border-color:#d4d4ee}}
-.hero img{animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-8px)}}
-.js .chat .m{opacity:0;transform:translateY(10px)}
-.js .chat.play .m{animation:pop .5s var(--ease-out) forwards}
-.js .chat.play .m:nth-child(2){animation-delay:.9s}.js .chat.play .m:nth-child(3){animation-delay:2s}
-@keyframes pop{to{opacity:1;transform:none}}
-.chat{transform:perspective(1200px) rotateX(var(--tilt,0deg));transform-origin:50% 0;will-change:transform}
-.term{max-width:760px;margin:0 auto;background:#020604;border-radius:16px;border:1px solid #0d3b20;box-shadow:0 30px 70px -30px rgba(0,80,40,.55);overflow:hidden;font-family:"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;color:#39ff88;text-shadow:0 0 6px rgba(57,255,136,.35);text-align:left}
-.term .bar{border-bottom:1px solid #0d3b20}
-.term pre{margin:0;padding:20px 22px;min-height:190px;white-space:pre-wrap;font:inherit;font-size:14.5px;line-height:1.6;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(57,255,136,.04) 3px)}
-.caret{display:inline-block;width:9px;height:1.1em;vertical-align:-3px;background:#39ff88;animation:blink 1s steps(1) infinite}
+/* top bar */
+.progress{position:fixed;inset:0 0 auto 0;height:2px;z-index:50;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+header.top{position:sticky;top:0;z-index:40;border-bottom:1px solid transparent;transition:background-color .25s var(--ease),border-color .25s var(--ease)}
+header.top.stuck{background:rgba(11,13,12,.86);border-color:var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.nav{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:600;font-size:16px;text-decoration:none;letter-spacing:-.01em}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);color:var(--accent);font-size:13px}
+.nav .links{display:flex;gap:22px;margin-left:auto}
+.nav .links a{font-size:14px;color:var(--muted);text-decoration:none;transition:color .15s var(--ease)}
+.nav .links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--line2);background:var(--panel);color:var(--text);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:hover{background:var(--panel2);border-color:#3a453f}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#5ae598;border-color:#5ae598}
+.btn.sm{height:36px;padding:0 14px;font-size:14px}
+.btn svg{width:16px;height:16px;flex:none}
+
+/* hero */
+.hero{position:relative;padding:72px 0 40px}
+.hero-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
+.status{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--muted);padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(61,220,132,.16)}
+h1{font-size:clamp(42px,6.4vw,80px);line-height:.98;letter-spacing:-.045em;font-weight:780;margin:22px 0 20px}
+h1 .acc{color:var(--accent)}
+h1 .cur{display:inline-block;width:.42em;height:.82em;background:var(--accent);vertical-align:-.06em;margin-left:.06em;animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.js .rv,.js .chat .m{opacity:1;transform:none}.chat{transform:none}.progress{display:none}html{scroll-behavior:auto}}
+.lead{font-size:19px;color:var(--muted);max-width:520px;margin:0 0 30px}
+.lead b{color:var(--text);font-weight:600}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+.meta span::before{content:"✓ ";color:var(--accent)}
+
+/* app window */
+.win{position:relative;background:var(--bg2);border:1px solid var(--line2);border-radius:16px;overflow:hidden;box-shadow:0 40px 90px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset}
+.win-bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.win-bar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.win-bar .t{margin-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.win-bar .chip{white-space:nowrap;margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.win-body{padding:20px;display:flex;flex-direction:column;gap:14px;min-height:360px}
+.msg{max-width:88%;font-size:14.5px;line-height:1.5}
+.msg.u{align-self:flex-end;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:14px 14px 4px 14px}
+.msg.a{align-self:flex-start;color:var(--text)}
+.msg.a .who{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--accent);margin-bottom:6px}
+.code{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:#b9c4be;white-space:pre;overflow:hidden}
+.code .k{color:var(--accent)}.code .s{color:var(--blue)}.code .c{color:var(--dim)}
+.composer{margin-top:auto;display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 14px;background:var(--panel)}
+.composer .p{font-family:var(--mono);color:var(--accent)}
+.composer .in{flex:1;font-size:14px;color:var(--text);min-height:20px;white-space:nowrap;overflow:hidden}
+.composer .in:empty::before{content:"Ask, or describe what to build";color:var(--dim)}
+.composer .send{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.composer .send svg{width:15px;height:15px;color:var(--accent-ink)}
+.tcur{display:inline-block;width:7px;height:15px;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+
+/* hero entrance: one beat, seen once */
+.js .in-1,.js .in-2,.js .in-3,.js .in-4,.js .in-w{opacity:0}
+.js.ready .in-1{animation:rise .6s var(--ease) both}
+.js.ready .in-2{animation:rise .6s var(--ease) .08s both}
+.js.ready .in-3{animation:rise .55s var(--ease) .16s both}
+.js.ready .in-4{animation:fade .5s var(--ease) .26s both}
+.js.ready .in-w{animation:winin .8s var(--ease) .12s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes winin{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ticker */
+.ticker{border-block:1px solid var(--line);margin-top:56px;overflow:hidden;background:var(--bg2)}
+.ticker-track{display:flex;gap:40px;width:max-content;padding:14px 0;font-family:var(--mono);font-size:13px;color:var(--muted);animation:slide 40s linear infinite}
+.ticker-track span{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.ticker-track span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:120px 0}
+.head{max-width:680px;margin-bottom:56px}
+h2{font-size:clamp(32px,4.4vw,54px);line-height:1.02;letter-spacing:-.035em;font-weight:760;margin:14px 0 16px}
+h2 .acc{color:var(--accent)}
+.head p{font-size:18px;color:var(--muted);margin:0}
+
+/* scroll story: sticky window, steps drive it */
+.story{display:grid;grid-template-columns:1fr 1.08fr;gap:64px}
+.steps{padding:12vh 0 22vh}
+.step{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .35s var(--ease)}
+.step.on{opacity:1}
+.step .n{font-family:var(--mono);font-size:13px;color:var(--dim);margin-bottom:12px}
+.step.on .n{color:var(--accent)}
+.step h3{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;line-height:1.08;margin:0 0 12px;font-weight:720}
+.step p{color:var(--muted);font-size:17px;margin:0;max-width:440px}
+.stick{position:sticky;top:calc(50vh - 230px);height:460px;align-self:start;margin-top:12vh}
+.stick .win{height:100%}
+.scene{position:absolute;inset:40px 0 0 0;padding:20px;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateY(10px);transition:opacity .4s var(--ease),transform .4s var(--ease);pointer-events:none}
+.scene.on{opacity:1;transform:none}
+.route{font-family:var(--mono);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.route .r{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:var(--bg)}
+.route .r b{font-weight:500;color:var(--text)}
+.route .r.pick{border-color:rgba(61,220,132,.5);background:rgba(61,220,132,.06);color:var(--accent)}
+.route .r.pick b{color:var(--accent)}
+.route .r .why{color:var(--dim)}
+.preview{flex:1;border:1px solid var(--line);border-radius:10px;background:#050706;position:relative;overflow:hidden}
+.preview canvas{display:block;width:100%;height:100%}
+.preview .hud{position:absolute;left:12px;top:10px;font-family:var(--mono);font-size:12px;color:var(--accent)}
+.ship{display:flex;flex-direction:column;gap:10px;font-family:var(--mono);font-size:13px}
+.ship .line{display:flex;gap:10px;color:var(--muted)}
+.ship .line .ok{color:var(--accent)}
+.ship .url{margin-top:8px;padding:14px;border:1px dashed var(--line2);border-radius:10px;color:var(--text);font-size:14px}
+
+/* features: a list, not a card grid */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.feat{padding:28px 28px 32px 0;border-bottom:1px solid var(--line)}
+.feat:not(:nth-child(3n+1)){padding-left:28px;border-left:1px solid var(--line)}
+.feat .k{font-family:var(--mono);font-size:12.5px;color:var(--accent);margin-bottom:14px}
+.feat h3{margin:0 0 8px;font-size:19px;letter-spacing:-.015em}
+.feat p{margin:0;color:var(--muted);font-size:15.5px}
+
+/* no-key band */
+.band{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.term{background:#050706;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.term pre{margin:0;padding:22px;font-family:var(--mono);font-size:13.5px;line-height:1.75;color:#b9c4be;min-height:260px;white-space:pre-wrap}
+.term .g{color:var(--accent)}.term .d{color:var(--dim)}
+.big{font-size:clamp(64px,10vw,140px);font-weight:800;letter-spacing:-.06em;line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums}
+.big small{display:block;font-size:18px;letter-spacing:0;font-weight:500;color:var(--muted);margin-top:14px;line-height:1.4}
+
+/* jarvis */
+.jarvis{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.wave{display:flex;align-items:center;gap:4px;height:80px;margin:6px 0 26px;overflow:hidden;max-width:100%}
+.hero-grid>*,.band>*,.jarvis>*,.phone-sec>*,.story>*{min-width:0}
+.wave i{width:4px;border-radius:2px;background:var(--accent);height:calc(var(--h)*1px);opacity:.85;transform-origin:center;animation:wv 1.2s var(--ease) infinite alternate;animation-delay:calc(var(--d)*-90ms);animation-play-state:paused}
+.jarvis.live .wave i{animation-play-state:running}
+@keyframes wv{to{transform:scaleY(.25)}}
+
+/* phone */
+.phone-sec{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.phone{width:300px;height:600px;margin:0 auto;border:1px solid var(--line2);border-radius:44px;background:var(--bg2);padding:14px;box-shadow:0 50px 100px -50px rgba(0,0,0,.95);transform:rotate(var(--rot,0deg)) translateY(var(--ty,0px));will-change:transform}
+.phone-in{height:100%;border-radius:32px;background:var(--bg);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.phone-top{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
+.phone-top .chip{display:inline-flex;gap:6px;align-items:center;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px}
+.phone-body{flex:1;padding:22px 16px;display:flex;flex-direction:column;gap:10px}
+.phone-body .st{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:7px;align-items:center}
+.phone-body h4{font-size:22px;letter-spacing:-.03em;margin:6px 0 8px;line-height:1.15}
+.idea{border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13px;color:var(--text);background:var(--bg2);display:flex;justify-content:space-between}
+.idea::after{content:"›";color:var(--dim)}
+.phone-cmp{margin:0 12px 14px;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--dim);font-family:var(--mono)}
+
+/* download */
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.os{padding:30px;background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+.os+.os{border-left:1px solid var(--line)}
+.os .k{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+.os h3{margin:0;font-size:24px;letter-spacing:-.02em}
+.os .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.fine{color:var(--dim);font-size:14px;margin-top:20px;max-width:760px}
+.fine a{color:var(--muted)}
+
+/* final */
+.final{text-align:center;padding:140px 0 120px}
+.final h2{font-size:clamp(40px,6.5vw,88px);margin:0 auto 26px;max-width:900px}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--dim);font-size:13.5px}
+footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
+footer a{color:var(--muted)}
+
+/* one gentle reveal for section headings only */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .rv.seen{opacity:1;transform:none}
+
+@media (max-width:920px){
+  .nav .links a:not(.keep){display:none}
+  .hero-grid,.band,.jarvis,.phone-sec{grid-template-columns:1fr;gap:40px}
+  .story{grid-template-columns:1fr;gap:0}
+  .stick{position:sticky;top:72px;height:340px;margin:0;z-index:2;order:-1}
+  .win-bar .t{display:none}
+  .steps{padding:6vh 0 10vh}
+  .step{min-height:56vh}
+  .feats{grid-template-columns:1fr}
+  .feat,.feat:not(:nth-child(3n+1)){padding:24px 0;border-left:0}
+  .dl{grid-template-columns:1fr}
+  .os+.os{border-left:0;border-top:1px solid var(--line)}
+  section{padding:88px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .in-1,.js .in-2,.js .in-3,.js .in-4,.js .in-w,.js .rv{opacity:1;transform:none}
+  .progress{display:none}
+  .phone{transform:none}
+}
+
+/* logo symbol + glow */
+.mk{display:block;color:var(--accent)}
+.brand-mark{background:transparent!important;border:0!important;width:32px!important;height:32px!important;filter:drop-shadow(0 0 6px rgba(61,220,132,.45))}
+.brand-mark svg{width:32px;height:32px}
+.btn.primary{box-shadow:0 0 0 0 rgba(61,220,132,0),0 8px 28px -10px rgba(61,220,132,.55)}
+.btn.primary:hover{box-shadow:0 0 0 4px rgba(61,220,132,.16),0 10px 36px -8px rgba(61,220,132,.75)}
+
+/* hero backdrop: grid, glow, pointer light */
+.hero{overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-1px 0 0;z-index:-2;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.5;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 60% 30%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 60% 30%,#000 20%,transparent 75%)}
+.hero::after{content:"";position:absolute;z-index:-1;width:900px;height:900px;left:calc(var(--mx,70%) - 450px);top:calc(var(--my,30%) - 450px);background:radial-gradient(circle,rgba(61,220,132,.16),rgba(61,220,132,0) 60%);pointer-events:none;transition:left .6s var(--ease),top .6s var(--ease)}
+.hero-mark{position:absolute;z-index:-1;right:-180px;top:-120px;width:720px;height:720px;opacity:.07;transform:rotate(var(--hr,0deg));pointer-events:none}
+h1{font-size:clamp(46px,7.6vw,104px)!important;letter-spacing:-.055em!important}
+h1 .acc{text-shadow:0 0 42px rgba(61,220,132,.45)}
+
+/* meet: logo assembles as you scroll */
+.meet{position:relative;height:240vh;padding:0}
+.meet-stage{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.meet-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(61,220,132,calc(var(--g,0)*.22)),transparent 55%)}
+.meet-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:34px;text-align:center;padding:0 24px}
+.meet svg.big{width:min(56vh,74vw);height:auto;overflow:visible;filter:drop-shadow(0 0 calc(var(--g,0)*28px) rgba(61,220,132,.7))}
+.meet .draw{stroke-dasharray:1;stroke-dashoffset:var(--o,1)}
+.meet.drawn .draw{stroke-dasharray:none}
+.meet .star{transform:scale(var(--st,0)) rotate(calc((1 - var(--st,0))*-90deg));transform-origin:0 0}
+.meet .leafs{opacity:var(--lf,0)}
+.meet-t{font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.045em;font-weight:780;margin:0;opacity:var(--tt,0);transform:translateY(calc((1 - var(--tt,0))*24px))}
+.meet-t .acc{color:var(--accent)}
+.meet-s{font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;opacity:var(--tt,0)}
+
+/* big moving words */
+.kin{padding:40px 0 0;overflow:hidden;border-top:1px solid var(--line)}
+.kin-row{display:flex;gap:.5em;white-space:nowrap;font-size:clamp(64px,13vw,190px);font-weight:820;letter-spacing:-.05em;line-height:.95;will-change:transform}
+.kin-row span{color:transparent;-webkit-text-stroke:1.5px var(--line2)}
+.kin-row span.f{color:var(--accent);-webkit-text-stroke:0;text-shadow:0 0 60px rgba(61,220,132,.35)}
+.kin-row.r1{transform:translateX(calc(var(--k,0)*-1px))}
+.kin-row.r2{transform:translateX(calc(var(--k,0)*1px - 40%))}
+
+.final .fmark{width:120px;height:120px;margin:0 auto 34px;filter:drop-shadow(0 0 24px rgba(61,220,132,.55));animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 40px rgba(61,220,132,.85));transform:scale(1.03)}}
+@media (max-width:920px){.hero-mark{width:460px;height:460px;right:-160px;top:-60px}.meet{height:200vh}}
+@media (prefers-reduced-motion:reduce){.meet{height:auto}.meet-stage{position:relative;height:auto;padding:100px 0}.meet{--o1:0;--o2:0;--st:1;--lf:1;--tt:1;--g:.6}.kin-row.r1,.kin-row.r2{transform:none}.final .fmark{animation:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="lensS" d="M0-67.8A300 300 0 0 1 190 0A300 300 0 0 1-190 0A300 300 0 0 1 0-67.8Z"/>
+<clipPath id="overS"><rect x="0" y="-256" width="256" height="256"/><rect x="-256" y="0" width="256" height="256"/></clipPath>
+<symbol id="mk" viewBox="-256 -256 512 512"><circle r="208" fill="none" stroke="currentColor" stroke-width="30"/><g fill="none" stroke-linejoin="round"><use href="#lensS" transform="rotate(45)" stroke="#0b0d0c" stroke-width="70"/><use href="#lensS" transform="rotate(45)" stroke="currentColor" stroke-width="32"/><use href="#lensS" transform="rotate(-45)" stroke="#0b0d0c" stroke-width="70"/><use href="#lensS" transform="rotate(-45)" stroke="currentColor" stroke-width="32"/><g clip-path="url(#overS)"><use href="#lensS" transform="rotate(45)" stroke="#0b0d0c" stroke-width="70"/><use href="#lensS" transform="rotate(45)" stroke="currentColor" stroke-width="32"/></g></g><path d="M0-70L16-16L70 0L16 16L0 70L-16 16L-70 0L-16-16Z" fill="currentColor"/></symbol>
+</defs></svg>
 <div class="progress" aria-hidden="true"></div>
-<div class="navbg" id="navbg"><div class="wrap">
-  <nav>
-    <a class="brand" href="/"><img src="/logo.svg" alt="">Assili AI</a>
-    <div class="links"><a href="#features">Features</a><a href="#jarvis">Jarvis</a><a href="#plugins">Plugins</a><a href="#download">Download</a><a href="/app/">Phone</a></div>
-  </nav>
-</div></div>
-<div class="wrap">
 
-  <header class="hero">
-    <img class="rv" src="/logo.svg" alt="Assili AI logo">
-    <h1 class="rv" style="--i:1">Free AI that builds <span class="grad">games, websites and apps</span> with you</h1>
-    <p class="lead rv" style="--i:2">Ask questions, write code and make playable games, websites and pictures in one chat. It works with no key, using AI that runs on your own computer.</p>
-    <div class="btns rv" style="--i:3">
-      <a class="btn primary" href="#download">Download Assili AI</a>
-      <a class="btn ghost" href="/app/" id="open-phone">Use it on your phone</a>
+<header class="top" id="top">
+  <div class="wrap nav">
+    <a class="brand" href="/"><span class="brand-mark"><svg class="mk" aria-hidden="true"><use href="#mk"/></svg></span>assili</a>
+    <nav class="links" aria-label="Main">
+      <a href="#how">How it works</a><a href="#features">Features</a><a href="#jarvis">Jarvis</a><a href="#phone">Phone</a>
+    </nav>
+    <a class="btn sm primary" href="#download">Download</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="hero" style="padding-top:72px;padding-bottom:0">
+  <svg class="hero-mark mk" aria-hidden="true"><use href="#mk"/></svg>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="status in-1"><span class="dot"></span>v3.1 · free · no key needed</span>
+      <h1 class="in-2">Build anything.<br><span class="acc">Free.</span><span class="cur" aria-hidden="true"></span></h1>
+      <p class="lead in-3">Assili AI is a chat app that writes code and builds <b>games, websites and pictures</b> with you. It picks the best AI for each message, and it works the moment you install it.</p>
+      <div class="ctas in-3">
+        <a class="btn primary" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for free</a>
+        <a class="btn" href="/app/" id="open-phone">Use it on your phone</a>
+      </div>
+      <div class="meta in-4"><span>Windows, Mac, Linux</span><span>Phone in your browser</span><span>Chats stay on your device</span></div>
     </div>
-    <p class="small rv" style="--i:4">Free for Windows, Mac and Linux, plus a phone version in your browser. Chats stay on your device.</p>
-
-    <div class="chat rv" style="--i:5" aria-hidden="true">
-      <div class="bar"><i></i><i></i><i></i></div>
-      <div class="msgs">
-        <div class="m u">Make me a space shooter game with power-ups</div>
-        <div class="m a"><small>✦ Smart pick: best free coding model</small>Here's your game. It's playing in the preview on the right. Arrow keys move, space shoots, and stars give you a shield.</div>
-        <div class="m u">Now a website for my repair shop</div>
+    <div class="win in-w" aria-hidden="true">
+      <div class="win-bar"><i></i><i></i><i></i><span class="t">assili — new chat</span><span class="chip"><span class="dot"></span><span id="heroModel">Auto</span></span></div>
+      <div class="win-body" id="heroBody">
+        <div class="composer"><span class="p">›</span><span class="in" id="heroIn"></span><span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div>
       </div>
     </div>
-  </header>
-</div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+</section>
 
-<section id="features">
-  <div class="wrap">
-    <h2>Everything in one chat</h2>
-    <p class="sub">Assili AI picks the right model for each job and shows your work live as it's made.</p>
-    <div class="grid g3">
-      <div class="card"><div class="ic">🔓</div><h3>No key needed</h3><p>Setup installs Ollama and a free model that runs on your computer. No account, no sign-up.</p></div>
-      <div class="card"><div class="ic">✦</div><h3>Smart pick</h3><p>Each message goes to the model that fits it best, and it switches by itself when one hits a free limit.</p></div>
-      <div class="card"><div class="ic">🎮</div><h3>Games and websites</h3><p>Builds playable games and full websites, with a live preview next to the chat.</p></div>
-      <div class="card"><div class="ic">🖼️</div><h3>Pictures</h3><p>Makes logos, photos and drawings with free image models when you connect FreeLLMAPI.</p></div>
-      <div class="card"><div class="ic">💻</div><h3>Strong at code</h3><p>Plans first, checks its own code for bugs, and can edit the files in your project folder.</p></div>
-      <div class="card"><div class="ic">🎙</div><h3>Jarvis voice</h3><p>Reads replies out loud in a deep voice, greets you by name and tells you what's new in your inbox.</p></div>
-      <div class="card"><div class="ic">⌨️</div><h3>Hacker theme</h3><p>One click turns the whole app into a green-on-black terminal, alongside Light and Dark.</p></div>
-      <div class="card"><div class="ic">🔑</div><h3>Bring your premium AI</h3><p>Sign in with your Claude Pro or Max plan, paste a Claude API key, or add a GPT key through FreeLLMAPI.</p></div>
+<section class="meet" id="meet" aria-label="The Assili AI logo">
+  <div class="meet-stage">
+    <div class="meet-in">
+      <svg class="big" viewBox="-256 -256 512 512" aria-hidden="true">
+        <defs>
+          <path id="lensB" pathLength="1" d="M0-72.9A300 300 0 0 1 196 0A300 300 0 0 1-196 0A300 300 0 0 1 0-72.9Z"/>
+          <path id="leafB" d="M-150 0Q-112-30-70-34Q-100 4-150 0Z"/>
+          <clipPath id="overB"><rect x="0" y="-256" width="256" height="256"/><rect x="-256" y="0" width="256" height="256"/></clipPath>
+        </defs>
+        <circle class="draw" pathLength="1" r="212" fill="none" stroke="#3ddc84" stroke-width="16" style="--o:var(--o1,1)" transform="rotate(-90)"/>
+        <circle class="draw" pathLength="1" r="188" fill="none" stroke="#3ddc84" stroke-width="5" opacity=".55" style="--o:var(--o1,1)" transform="rotate(90)"/>
+        <g fill="none" stroke-linejoin="round" class="draw" style="--o:var(--o2,1)">
+          <use href="#lensB" transform="rotate(45)" stroke="#0b0d0c" stroke-width="44"/>
+          <use href="#lensB" transform="rotate(45)" stroke="#3ddc84" stroke-width="20"/>
+          <use href="#lensB" transform="rotate(-45)" stroke="#0b0d0c" stroke-width="44"/>
+          <use href="#lensB" transform="rotate(-45)" stroke="#3ddc84" stroke-width="20"/>
+          <g clip-path="url(#overB)">
+            <use href="#lensB" transform="rotate(45)" stroke="#0b0d0c" stroke-width="44"/>
+            <use href="#lensB" transform="rotate(45)" stroke="#3ddc84" stroke-width="20"/>
+          </g>
+        </g>
+        <g class="leafs" fill="#3ddc84" opacity=".8"><use href="#leafB" transform="rotate(45)"/><use href="#leafB" transform="rotate(135)"/><use href="#leafB" transform="rotate(225)"/><use href="#leafB" transform="rotate(315)"/></g>
+        <g class="star"><path d="M0-62L9-9L62 0L9 9L0 62L-9 9L-62 0L-9-9Z" fill="#3ddc84"/><circle r="11" fill="#0b0d0c"/><circle r="6" fill="#3ddc84"/></g>
+      </svg>
+      <div><p class="meet-s">// assili ai</p><h2 class="meet-t">One app.<br><span class="acc">Every free AI.</span></h2></div>
     </div>
   </div>
 </section>
 
-<section id="jarvis" style="padding-top:20px">
+<section id="how">
   <div class="wrap">
-    <h2 class="rv">Meet Jarvis</h2>
-    <p class="sub rv" style="--i:1">Turn on the voice, add your name, and connect your inbox if you like. Your mail stays on your computer and is never sent to an AI.</p>
-    <div class="term rv" style="--i:2" aria-label="Example greeting: Good evening, Thomas. You have 3 unread emails. What are we building today?">
-      <div class="bar"><i></i><i></i><i></i></div>
-      <pre id="termText" aria-hidden="true"></pre>
+    <div class="head rv"><div class="label">How it works</div><h2>From one sentence<br>to <span class="acc">something you can play.</span></h2><p>Scroll to watch a request go through Assili AI.</p></div>
+    <div class="story">
+      <div class="steps">
+        <div class="step on" data-s="0"><div class="n">01 / Ask</div><h3>Say what you want, in plain words.</h3><p>No setup, no account, no key. Type it the way you'd text a friend.</p></div>
+        <div class="step" data-s="1"><div class="n">02 / Smart pick</div><h3>It sends your message to the right AI.</h3><p>Coding goes to a coding model, pictures to a picture model. If one hits a free limit, it switches by itself.</p></div>
+        <div class="step" data-s="2"><div class="n">03 / Build</div><h3>Watch it come to life next to the chat.</h3><p>Games and websites run in a live preview as they're written. Ask for a change and it updates.</p></div>
+        <div class="step" data-s="3"><div class="n">04 / Ship</div><h3>Keep it, share it, or keep going.</h3><p>Save the files to your computer, or keep chatting to add levels, pages and polish.</p></div>
+      </div>
+      <div class="stick" aria-hidden="true">
+        <div class="win">
+          <div class="win-bar"><i></i><i></i><i></i><span class="t">assili — space game</span><span class="chip"><span class="dot"></span><span id="storyModel">Auto</span></span></div>
+          <div class="scene on" data-s="0">
+            <div class="msg u">Make me a space shooter with power-ups that I can play on my phone</div>
+            <div class="composer" style="margin-top:auto"><span class="p">›</span><span class="in"></span><span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div>
+          </div>
+          <div class="scene" data-s="1">
+            <div class="msg u">Make me a space shooter with power-ups that I can play on my phone</div>
+            <div class="route">
+              <div class="r"><b>chat model</b><span class="why">good for talk</span></div>
+              <div class="r pick"><b>coding model</b><span class="why">✓ picked: game code</span></div>
+              <div class="r"><b>picture model</b><span class="why">for images</span></div>
+              <div class="r"><b>on your computer</b><span class="why">backup, always free</span></div>
+            </div>
+          </div>
+          <div class="scene" data-s="2">
+            <div class="msg a"><div class="who"><span class="dot"></span>coding model</div>Here's your game. Drag to move, it shoots by itself, and stars give you a shield.</div>
+            <div class="preview"><canvas id="game" width="560" height="300"></canvas><div class="hud" id="hud">score 0</div></div>
+          </div>
+          <div class="scene" data-s="3">
+            <div class="ship">
+              <div class="line"><span class="ok">✓</span>index.html written</div>
+              <div class="line"><span class="ok">✓</span>game.js written</div>
+              <div class="line"><span class="ok">✓</span>checked for errors: none</div>
+              <div class="line"><span class="ok">✓</span>works with touch and keyboard</div>
+              <div class="url">Saved to <span style="color:var(--accent)">Documents/space-game</span>. Want a boss level next?</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="plugins" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+<section class="kin" aria-hidden="true">
+  <div class="kin-row r1"><span>BUILD</span><span class="f">GAMES</span><span>BUILD</span><span class="f">SITES</span><span>BUILD</span><span class="f">APPS</span></div>
+  <div class="kin-row r2"><span class="f">FREE</span><span>NO KEY</span><span class="f">FREE</span><span>NO KEY</span><span class="f">FREE</span><span>NO KEY</span></div>
+</section>
+
+<section id="features" style="padding-top:40px">
   <div class="wrap">
-    <h2>Plugins</h2>
-    <p class="sub">Turn on extra skills from the Plugins menu. They work with every model, free or paid.</p>
-    <div class="grid">
-      <div class="card"><h3>Careful Coder</h3><p>Plans bigger jobs and rereads its code for mistakes.</p></div>
-      <div class="card"><h3>Game Studio</h3><p>Levels, enemies, power-ups, touch and gamepad controls, and 3D.</p></div>
-      <div class="card"><h3>Website Pro</h3><p>Sites ready to publish: fast, readable and complete.</p></div>
-      <div class="card"><h3>Test Writer</h3><p>Adds tests so mistakes show up early.</p></div>
-      <div class="card"><h3>Explain Simply</h3><p>Plain-word answers for people new to coding.</p></div>
-      <div class="card"><h3>Browser Control</h3><p>Opens your game or site in a real browser and checks that it works.</p></div>
-      <div class="card"><h3>Live Library Docs</h3><p>Looks up current docs so code uses today's versions.</p></div>
+    <div class="head rv"><div class="label">Features</div><h2>Everything in one chat.</h2></div>
+    <div class="feats">
+      <div class="feat"><div class="k">01 · no key</div><h3>Works with no key</h3><p>Setup installs a free AI that runs on your own computer. No account, no sign-up.</p></div>
+      <div class="feat"><div class="k">02 · smart pick</div><h3>The right AI every time</h3><p>Each message goes to the model that fits it, and it switches when one hits a limit.</p></div>
+      <div class="feat"><div class="k">03 · build</div><h3>Games and websites</h3><p>Playable games and full websites, with a live preview beside the chat.</p></div>
+      <div class="feat"><div class="k">04 · code</div><h3>Strong at code</h3><p>Plans first, checks its own work for bugs, and can edit files in your project folder.</p></div>
+      <div class="feat"><div class="k">05 · pictures</div><h3>Pictures</h3><p>Logos, photos and drawings with free picture models.</p></div>
+      <div class="feat"><div class="k">06 · premium</div><h3>Bring your own AI</h3><p>Already pay for Claude or GPT? Add your own API key and use it here.</p></div>
+      <div class="feat"><div class="k">07 · plugins</div><h3>Plugins</h3><p>Turn on Game Studio, Website Pro, Careful Coder and more from one menu.</p></div>
+      <div class="feat"><div class="k">08 · ctrl k</div><h3>Fast to get around</h3><p>Press Ctrl K to search your chats or run any action.</p></div>
+      <div class="feat"><div class="k">09 · themes</div><h3>Terminal, Hacker, Light</h3><p>Pick the look you like. Errors always show in blue.</p></div>
     </div>
   </div>
 </section>
 
-<section id="download">
+<section style="padding-top:40px">
+  <div class="wrap band">
+    <div class="rv">
+      <div class="label">No key needed</div>
+      <div class="big"><span id="count">0</span>&nbsp;keys<small>That's how many you need to start. The free AI runs on your computer, and you can add cloud models or your own keys later.</small></div>
+    </div>
+    <div class="term" aria-label="Setup installs Ollama and a free model, then Assili AI is ready.">
+      <pre id="setup" aria-hidden="true"></pre>
+    </div>
+  </div>
+</section>
+
+<section id="jarvis" style="padding-top:40px">
+  <div class="wrap jarvis" id="jarvisSec">
+    <div>
+      <div class="label">Jarvis</div>
+      <h2 class="rv">It talks back,<br><span class="acc">in a deep voice.</span></h2>
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <p style="color:var(--muted);font-size:18px;margin:0;max-width:480px">Turn on the voice and it reads replies out loud, greets you by name, and tells you what's new in your inbox. Your mail stays on your computer and never goes to an AI.</p>
+    </div>
+    <div class="term"><pre id="jarvisText" aria-label="Good evening, Thomas. You have 3 unread emails. What are we building today?"></pre></div>
+  </div>
+</section>
+
+<section id="phone" style="padding-top:40px">
+  <div class="wrap phone-sec" id="phoneSec">
+    <div>
+      <div class="label">On your phone</div>
+      <h2 class="rv">Same app.<br><span class="acc">In your pocket.</span></h2>
+      <p style="color:var(--muted);font-size:18px;margin:0 0 26px;max-width:460px">Open it in your phone's browser and add it to your home screen. Free AI works straight away, and you can download a small AI that runs on the phone itself.</p>
+      <a class="btn" href="/app/">Open the phone app</a>
+    </div>
+    <div class="phone" id="phoneEl" aria-hidden="true">
+      <div class="phone-in">
+        <div class="phone-top"><span style="color:var(--accent)">›_ assili</span><span class="chip"><span class="dot"></span>Auto</span></div>
+        <div class="phone-body">
+          <div class="st"><span class="dot"></span>ready · free AI, no key</div>
+          <h4>What are we building today?</h4>
+          <div class="idea">Make a snake game I can play</div>
+          <div class="idea">Build a site for a repair shop</div>
+          <div class="idea">Draw a neon tiger</div>
+          <div class="idea">Explain a for loop</div>
+        </div>
+        <div class="phone-cmp">› Ask, or describe what to build</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download" style="padding-top:40px">
   <div class="wrap">
-    <h2>Download</h2>
-    <p class="sub">Free. Pick your computer, run the installer, and setup does the rest.</p>
+    <div class="head rv"><div class="label">Download</div><h2>Free for every computer.</h2><p>Pick yours, run the installer, and setup does the rest.</p></div>
     <div class="dl">
-      <div class="card"><h3>Windows</h3><p class="small" style="margin:0">Windows 10 or 11, Intel, AMD or ARM</p>
-        <div class="btns" style="justify-content:flex-start;margin-top:14px"><a class="btn primary" id="dl-win" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-Setup.exe">Download for Windows</a></div></div>
-      <div class="card"><h3>Mac</h3><p class="small" style="margin:0">Apple silicon or Intel</p>
-        <div class="btns" style="justify-content:flex-start;margin-top:14px"><a class="btn primary" id="dl-mac" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-mac-arm64.zip">Apple silicon</a><a class="btn ghost" id="dl-mac-intel" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-mac-x64.zip">Intel Mac</a></div></div>
-      <div class="card"><h3>Linux</h3><p class="small" style="margin:0">AppImage or .deb, x64 or ARM</p>
-        <div class="btns" style="justify-content:flex-start;margin-top:14px"><a class="btn primary" id="dl-linux" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-linux-x86_64.AppImage">AppImage</a><a class="btn ghost" id="dl-linux-deb" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-linux-amd64.deb">.deb</a></div></div>
+      <div class="os"><span class="k">Windows 10 or 11</span><h3>Windows</h3><span style="color:var(--muted);font-size:14.5px">Intel, AMD or ARM</span>
+        <div class="row"><a class="btn primary" id="dl-win" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-Setup.exe">Download for Windows</a></div></div>
+      <div class="os"><span class="k">macOS</span><h3>Mac</h3><span style="color:var(--muted);font-size:14.5px">Apple silicon or Intel</span>
+        <div class="row"><a class="btn primary" id="dl-mac" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-mac-arm64.zip">Apple silicon</a><a class="btn" id="dl-mac-intel" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-mac-x64.zip">Intel</a></div></div>
+      <div class="os"><span class="k">Linux</span><h3>Linux</h3><span style="color:var(--muted);font-size:14.5px">x64 or ARM</span>
+        <div class="row"><a class="btn primary" id="dl-linux" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-linux-x86_64.AppImage">AppImage</a><a class="btn" id="dl-linux-deb" href="https://github.com/BearforceStrength/assili-ai/releases/latest/download/Assili-AI-linux-amd64.deb">.deb</a></div></div>
     </div>
-    <p class="small" style="text-align:center;margin-top:18px">ARM builds for Linux, and the code, are on <a href="https://github.com/BearforceStrength/assili-ai/releases/latest">GitHub</a>. The apps aren't signed yet: on Windows press More info, then Run anyway; on a Mac, right-click the app and choose Open.</p>
-    <div class="note"><b>What your computer needs:</b> for AI on your own computer, 8 GB of memory works and 16 GB or more is better, plus 3 to 20 GB of free space for the model. Free AI on your computer is slower than cloud AI. For faster cloud models, add FreeLLMAPI or your own API key in Setup.</div>
+    <p class="fine">For AI on your own computer, 8 GB of memory works and 16 GB is better. The apps aren't signed yet: on Windows press More info, then Run anyway; on a Mac, right-click the app and choose Open. ARM builds for Linux and the code are on <a href="https://github.com/BearforceStrength/assili-ai/releases/latest">GitHub</a>.</p>
   </div>
 </section>
 
-<section style="padding-top:0">
+<section class="final">
   <div class="wrap">
-    <h2>How setup works</h2>
-    <p class="sub">The first time it opens, Assili AI checks what's missing and offers one button for each piece.</p>
-    <ol class="steps">
-      <li><b>Claude Code</b><span>The engine that writes code and files. Setup installs it for you.</span></li>
-      <li><b>Free AI on your computer</b><span>Setup installs Ollama and downloads the model that fits your computer's memory.</span></li>
-      <li><b>More free AI (optional)</b><span>Connect FreeLLMAPI for fast cloud models and pictures.</span></li>
-      <li><b>Your premium AI (optional)</b><span>Sign in with your Claude plan, paste a Claude API key, or add a GPT key through FreeLLMAPI.</span></li>
-    </ol>
+    <svg class="fmark mk" aria-hidden="true"><use href="#mk"/></svg>
+    <h2 class="rv">What are we<br><span class="acc">building today?</span></h2>
+    <div class="ctas"><a class="btn primary" href="#download">Download for free</a><a class="btn" href="/app/">Try it on your phone</a></div>
   </div>
 </section>
+</main>
 
 <footer>
-  <div class="wrap">Assili AI by Built by Assili. Assili AI is an independent app and is not made by or affiliated with Anthropic, OpenAI or Ollama. Claude and GPT are trademarks of their owners. ChatGPT Plus and Gemini subscriptions can't be connected, because they don't include API access. <a href="https://github.com/BearforceStrength/assili-ai">Source code on GitHub</a>.</div>
+  <div class="wrap">
+    <span>Assili AI by Built by Assili.</span>
+    <span>An independent app, not made by or affiliated with Anthropic, OpenAI or Ollama. Claude and GPT are trademarks of their owners. <a href="https://github.com/BearforceStrength/assili-ai">Code on GitHub</a></span>
+  </div>
 </footer>
+
 <script>
 (function(){
-  var root=document.documentElement;
-  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!('IntersectionObserver' in window))return;
+  var root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.classList.add('js');
-  // Mark section headings, cards and steps to slide in, staggered within each group.
-  document.querySelectorAll('section h2, section .sub, .grid, .dl, .steps, .note').forEach(function(n){
-    if(n.matches('.grid,.dl,.steps')){[].forEach.call(n.children,function(c,i){c.classList.add('rv');c.style.setProperty('--i',i%6);});}
-    else n.classList.add('rv');
-  });
-  var chat=document.querySelector('.chat');
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){
-    if(!e.isIntersecting)return;
-    e.target.classList.add('in');
-    if(e.target===chat)setTimeout(function(){chat.classList.add('play');},250);
-    if(e.target.classList.contains('term'))typeTerm();
-    io.unobserve(e.target);
-  });},{rootMargin:'0px 0px -8% 0px',threshold:.12});
-  document.querySelectorAll('.rv').forEach(function(n){io.observe(n);});
-  // Progress bar, sticky nav and a light tilt on the chat preview, all tied to scroll.
-  var bar=document.querySelector('.progress'),nav=document.getElementById('navbg'),ticking=false;
-  function onScroll(){ticking=false;var y=window.scrollY,h=document.documentElement.scrollHeight-innerHeight;
-    bar.style.setProperty('--p',h>0?Math.min(1,y/h):0);nav.classList.toggle('stuck',y>12);
-    if(chat&&!reduce){var t=Math.max(0,Math.min(1,y/500));chat.style.setProperty('--tilt',(t*10).toFixed(2)+'deg');}}
-  addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});onScroll();
-  // The Jarvis terminal types its greeting once it scrolls into view.
-  var typed=false;
-  function typeTerm(){if(typed)return;typed=true;var el=document.getElementById('termText');
-    var lines=['> assili --wake','','Good evening, Thomas.','You have 3 unread emails. The newest is from Dana, about your order.','All systems online. What are we building today?'];
-    var text=lines.join('\n');if(reduce){el.textContent=text;return;}
-    var i=0,caret=document.createElement('span');caret.className='caret';
-    (function step(){el.textContent=text.slice(0,i);el.appendChild(caret);if(i<text.length){var ch=text[i++];setTimeout(step,ch==='\n'?260:22+Math.random()*28);}})();}
+  requestAnimationFrame(function(){root.classList.add('ready')});
+  function $(s){return document.querySelector(s)}
+
+  // Ticker of what people build.
+  var items=['snake game','repair shop website','neon logo','todo app','space shooter','portfolio site','pixel art','landing page','quiz game','weather app','resume site','platformer'];
+  var t=$('#ticker'),h='';for(var k=0;k<2;k++)items.forEach(function(x){h+='<span>'+x+'</span>'});t.innerHTML=h;
+
+  // Hero window: types a prompt, then shows the reply. Plays once.
+  var heroIn=$('#heroIn'),body=$('#heroBody'),prompt='Build a website for my phone repair shop';
+  function addMsg(html,cls){var d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;body.insertBefore(d,body.lastElementChild);
+    if(!reduce){d.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(0.23,1,0.32,1)'})}return d}
+  function heroReply(){
+    addMsg(prompt,'u');heroIn.textContent='';
+    setTimeout(function(){$('#heroModel').textContent='coding model';
+      addMsg('<div class="who"><span class="dot"></span>smart pick: coding model</div>Here\'s your site, live in the preview. I added booking, prices and a map.<div class="code" style="margin-top:10px"><span class="c">&lt;!-- index.html --&gt;</span>\n&lt;<span class="k">section</span> class=<span class="s">"hero"</span>&gt;\n  &lt;<span class="k">h1</span>&gt;Fixed today.&lt;/<span class="k">h1</span>&gt;\n  &lt;<span class="k">a</span> href=<span class="s">"#book"</span>&gt;Book a repair&lt;/<span class="k">a</span>&gt;</div>','a')},reduce?0:650)}
+  if(reduce){heroReply()}else{var i=0;setTimeout(function step(){heroIn.innerHTML=prompt.slice(0,i)+'<span class="tcur"></span>';if(i++<prompt.length)setTimeout(step,28+Math.random()*30);else setTimeout(heroReply,380)},1100)}
+
+  // Scroll progress and sticky header.
+  var bar=$('.progress'),top=$('#top'),phone=$('#phoneEl'),phoneSec=$('#phoneSec'),tick=false;
+  function onScroll(){tick=false;var y=scrollY,hh=document.documentElement.scrollHeight-innerHeight;
+    bar.style.setProperty('--p',hh>0?Math.min(1,y/hh):0);top.classList.toggle('stuck',y>8);
+    if(!reduce){var r=phoneSec.getBoundingClientRect(),c=(r.top+r.height/2-innerHeight/2)/innerHeight;c=Math.max(-1,Math.min(1,c));
+      phone.style.setProperty('--rot',(c*-6).toFixed(2)+'deg');phone.style.setProperty('--ty',(c*40).toFixed(1)+'px')}}
+  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+
+
+  // Hero light follows the pointer (mouse only).
+  var hero=$('#hero'),hm=$('.hero-mark');
+  if(!reduce&&matchMedia('(pointer:fine)').matches){hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',(e.clientX-r.left)+'px');hero.style.setProperty('--my',(e.clientY-r.top)+'px')})}
+  // Logo assembles as you scroll through #meet; big words drift.
+  var meet=$('#meet'),kin=$('.kin');
+  function clamp(v){return v<0?0:v>1?1:v}
+  function seg(p,a,b){return clamp((p-a)/(b-a))}
+  function scrollFx(){if(reduce){meet.classList.add('drawn');return}var r=meet.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
+    meet.style.setProperty('--o1',(1-seg(p,.02,.32)).toFixed(4));meet.style.setProperty('--o2',(1-seg(p,.22,.58)).toFixed(4));
+    meet.style.setProperty('--lf',seg(p,.5,.64).toFixed(3));var st=seg(p,.58,.74);meet.style.setProperty('--st',(1-Math.pow(1-st,3)).toFixed(3));
+    meet.classList.toggle('drawn',p>=.58);meet.style.setProperty('--g',seg(p,.7,.86).toFixed(3));meet.style.setProperty('--tt',seg(p,.76,.92).toFixed(3));
+    var kr=kin.getBoundingClientRect();kin.style.setProperty('--k',((innerHeight-kr.top)*.35).toFixed(1));
+    hm.style.setProperty('--hr',(scrollY*.06).toFixed(2)+'deg')}
+  addEventListener('scroll',function(){requestAnimationFrame(scrollFx)},{passive:true});scrollFx();
+
+  if(!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(function(n){n.classList.add('seen')});return}
+
+  // Section headings: one gentle reveal each.
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px'});
+  document.querySelectorAll('.rv').forEach(function(n){io.observe(n)});
+
+  // Scroll story: the step in the middle of the screen drives the sticky window.
+  var steps=[].slice.call(document.querySelectorAll('.step')),scenes=[].slice.call(document.querySelectorAll('.scene')),cur=-1;
+  var models=['Auto','choosing…','coding model','coding model'];
+  function show(s){if(s===cur)return;cur=s;steps.forEach(function(x){x.classList.toggle('on',+x.dataset.s===s)});scenes.forEach(function(x){x.classList.toggle('on',+x.dataset.s===s)});$('#storyModel').textContent=models[s];if(s===2)startGame();else stopGame()}
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)show(+e.target.dataset.s)})},{rootMargin:innerWidth<=920?'-62% 0px -28% 0px':'-45% 0px -45% 0px'});
+  steps.forEach(function(s){so.observe(s)});show(0);
+
+  // Tiny playable-looking game in the preview.
+  var cv=$('#game'),cx=cv.getContext('2d'),raf=0,stars=[],shots=[],foes=[],ship={x:280,y:260},score=0,f=0;
+  for(var s=0;s<60;s++)stars.push({x:Math.random()*560,y:Math.random()*300,v:.4+Math.random()*1.6});
+  function frame(){f++;cx.fillStyle='#050706';cx.fillRect(0,0,560,300);
+    cx.fillStyle='#2e3732';stars.forEach(function(p){p.y+=p.v;if(p.y>300)p.y=0;cx.fillRect(p.x,p.y,2,2)});
+    ship.x=280+Math.sin(f/40)*180;
+    if(f%14===0)shots.push({x:ship.x,y:ship.y-14});
+    if(f%38===0)foes.push({x:40+Math.random()*480,y:-10,v:1+Math.random()});
+    cx.fillStyle='#5aa9ff';shots.forEach(function(p){p.y-=6;cx.fillRect(p.x-1.5,p.y,3,9)});shots=shots.filter(function(p){return p.y>-10});
+    foes.forEach(function(e){e.y+=e.v;shots.forEach(function(p){if(Math.abs(p.x-e.x)<14&&Math.abs(p.y-e.y)<12){e.dead=1;p.y=-99;score+=10}})});
+    foes=foes.filter(function(e){return !e.dead&&e.y<310});
+    cx.fillStyle='#e4eae6';foes.forEach(function(e){cx.beginPath();cx.moveTo(e.x,e.y+10);cx.lineTo(e.x-10,e.y-6);cx.lineTo(e.x+10,e.y-6);cx.fill()});
+    cx.fillStyle='#3ddc84';cx.beginPath();cx.moveTo(ship.x,ship.y-14);cx.lineTo(ship.x-12,ship.y+10);cx.lineTo(ship.x+12,ship.y+10);cx.fill();
+    $('#hud').textContent='score '+score;if(!reduce)raf=requestAnimationFrame(frame)}
+  function startGame(){if(!raf){raf=1;frame()}}
+  function stopGame(){cancelAnimationFrame(raf);raf=0}
+
+  // Count-up and setup log, once each, when seen.
+  function once(el,fn){var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){fn();o.disconnect()}},{threshold:.4});o.observe(el)}
+  once($('#count'),function(){var el=$('#count');if(reduce){el.textContent='0';return}var n=99,step=function(){el.textContent=n;if(n>0){n=Math.max(0,Math.floor(n*.82));setTimeout(step,40)}};step()});
+  function typeInto(el,lines,done){if(reduce){el.innerHTML=lines.join('\n');done&&done();return}var i=0,txt=lines.join('\n'),plain=txt.replace(/<[^>]+>/g,'');
+    // Type the plain text, then swap in the coloured version.
+    (function step(){el.textContent=plain.slice(0,i);var c=document.createElement('span');c.className='tcur';el.appendChild(c);if(i<plain.length){var ch=plain[i++];setTimeout(step,ch==='\n'?220:14+Math.random()*18)}else{el.innerHTML=txt+'<span class="tcur"></span>';done&&done()}})()}
+  once($('#setup'),function(){typeInto($('#setup'),['<span class="d">$</span> assili setup','<span class="g">✓</span> found 16 GB of memory','<span class="g">✓</span> installing Ollama','<span class="g">✓</span> downloading a free model that fits','<span class="g">✓</span> no key needed','','<span class="g">ready.</span> what are we building today?'])});
+
+  // Jarvis: waveform plays while the greeting types.
+  var w=$('#wave'),wh='';for(var j=0;j<48;j++){var hgt=Math.round(12+Math.abs(Math.sin(j*.55))*54+Math.random()*12);wh+='<i style="--h:'+hgt+';--d:'+j+'"></i>'}w.innerHTML=wh;
+  once($('#jarvisSec'),function(){var sec=$('#jarvisSec');sec.classList.add('live');typeInto($('#jarvisText'),['<span class="d">&gt;</span> assili --wake','','Good evening, Thomas.','You have 3 unread emails. The newest is from Dana, about your order.','All systems online. What are we building today?'],function(){setTimeout(function(){sec.classList.remove('live')},1200)})});
 })();
 </script>
 </body>
