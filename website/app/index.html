@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="hacker">
+<html lang="en" data-theme="terminal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Assili AI</title>
 <meta name="description" content="Free AI on your phone that builds games, websites and pictures with you. No key needed.">
-<meta name="theme-color" content="#020604">
+<meta name="theme-color" content="#0b0d0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,48 +15,58 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="icons.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div id="app">
   <header id="top">
-    <button class="icon-btn" id="menuBtn" aria-label="Your chats">☰</button>
+    <button class="icon-btn" id="menuBtn" aria-label="Your chats"><span class="ic i-menu"></span></button>
     <div class="title">
-      <span class="brand">Assili AI</span>
-      <span id="modelChip" class="chip">Auto</span>
+      <span class="brand"><span class="brand-mark">›_</span>assili</span>
+      <span id="modelChip" class="chip"><span class="dot"></span><span id="modelName">Auto</span></span>
     </div>
-    <button class="icon-btn" id="newBtn" aria-label="New chat">＋</button>
-    <button class="icon-btn" id="setBtn" aria-label="Settings">⚙</button>
+    <button class="icon-btn" id="newBtn" aria-label="New chat"><span class="ic i-pen"></span></button>
+    <button class="icon-btn" id="setBtn" aria-label="Settings"><span class="ic i-sliders"></span></button>
   </header>
 
   <div id="banner" class="banner" hidden></div>
 
   <main id="messages" aria-live="polite">
     <section id="empty">
-      <div class="logo">▲</div>
+      <div class="status-line"><span class="dot"></span><span>ready</span><span class="sep">·</span><span id="statusAi">free AI, no key</span></div>
       <h1 id="hello">What are we building today?</h1>
-      <p class="sub">Free AI that makes games, websites and pictures. No key needed.</p>
+      <p class="sub">Games, websites and pictures. Free, no key needed.</p>
       <div class="ideas">
-        <button class="idea">Make a snake game I can play with touch</button>
-        <button class="idea">Build a website for a phone repair shop</button>
-        <button class="idea">Draw a neon tiger in a cyberpunk city</button>
-        <button class="idea">Explain how a for loop works</button>
+        <button class="idea" data-prompt="Make a snake game I can play with touch"><span class="ic i-game"></span><span class="idea-text">Make a snake game I can play with touch</span><span class="ic i-chevron"></span></button>
+        <button class="idea" data-prompt="Build a website for a phone repair shop"><span class="ic i-globe"></span><span class="idea-text">Build a website for a phone repair shop</span><span class="ic i-chevron"></span></button>
+        <button class="idea" data-prompt="Draw a neon tiger in a cyberpunk city"><span class="ic i-image"></span><span class="idea-text">Draw a neon tiger in a cyberpunk city</span><span class="ic i-chevron"></span></button>
+        <button class="idea" data-prompt="Explain how a for loop works"><span class="ic i-book"></span><span class="idea-text">Explain how a for loop works</span><span class="ic i-chevron"></span></button>
       </div>
       <p id="installTip" class="tip" hidden></p>
     </section>
   </main>
 
   <form id="composer" autocomplete="off">
-    <button type="button" class="icon-btn" id="picBtn" aria-pressed="false" aria-label="Make a picture" title="Make a picture">🖼</button>
-    <textarea id="input" rows="1" placeholder="Ask Assili AI…" enterkeyhint="send"></textarea>
-    <button type="submit" class="send" id="sendBtn" aria-label="Send">➤</button>
+    <div class="box">
+      <div class="box-row">
+        <span class="prompt" aria-hidden="true">›</span>
+        <textarea id="input" rows="1" placeholder="Ask, or describe what to build" enterkeyhint="send"></textarea>
+      </div>
+      <div class="box-tools">
+        <button type="button" class="tool-btn" id="picBtn" aria-pressed="false" aria-label="Make a picture" title="Make a picture"><span class="ic i-image"></span><span>Picture</span></button>
+        <span class="spacer"></span>
+        <button type="submit" class="send" id="sendBtn" aria-label="Send" data-state="send"><span class="ic i-up"></span></button>
+      </div>
+    </div>
   </form>
 </div>
 
 <aside id="drawer" hidden>
   <div class="drawer-panel">
-    <div class="drawer-head"><b>Your chats</b><button class="icon-btn" id="closeDrawer" aria-label="Close">✕</button></div>
-    <button class="wide" id="newBtn2">＋ New chat</button>
+    <div class="drawer-head"><span class="brand"><span class="brand-mark">›_</span>assili</span><button class="icon-btn" id="closeDrawer" aria-label="Close"><span class="ic i-x"></span></button></div>
+    <button class="wide" id="newBtn2"><span class="ic i-pen"></span>New chat</button>
+    <div class="side-label">Recent</div>
     <ul id="chatList"></ul>
     <p class="tip">Chats are saved on this phone only.</p>
   </div>
@@ -64,15 +74,15 @@
 
 <dialog id="settings">
   <form method="dialog" class="sheet">
-    <div class="sheet-head"><b>Settings</b><button class="icon-btn" value="close" aria-label="Close">✕</button></div>
+    <div class="sheet-head"><b tabindex="-1" autofocus>Settings</b><button class="icon-btn" value="close" aria-label="Close"><span class="ic i-x"></span></button></div>
 
     <h3>You</h3>
     <label class="field">Your name, so Jarvis can greet you<input id="sName" maxlength="40" placeholder="Your first name"></label>
     <label class="row"><input type="checkbox" id="sVoice"> Read replies out loud in a deep voice</label>
     <label class="row"><input type="checkbox" id="sGreet"> Greet me when I open the app</label>
-    <button type="button" class="pill" id="testVoice">🔊 Test the voice</button>
+    <button type="button" class="pill" id="testVoice"><span class="ic i-speaker"></span>Test the voice</button>
     <label class="field">Look
-      <select id="sTheme"><option value="hacker">Hacker</option><option value="dark">Dark</option><option value="light">Light</option></select>
+      <select id="sTheme"><option value="terminal">Terminal</option><option value="hacker">Hacker</option><option value="light">Light</option></select>
     </label>
 
     <h3>Which AI</h3>
@@ -130,10 +140,10 @@
 
 <div id="preview" hidden>
   <div class="preview-bar">
-    <b>Preview</b>
+    <b><span class="dot"></span>Preview</b>
     <span id="prevErr" class="err" hidden></span>
     <button class="pill" id="prevFix" hidden>Fix this error</button>
-    <button class="icon-btn" id="prevClose" aria-label="Close preview">✕</button>
+    <button class="icon-btn" id="prevClose" aria-label="Close preview"><span class="ic i-x"></span></button>
   </div>
   <iframe id="prevFrame" title="Preview" sandbox="allow-scripts allow-pointer-lock allow-forms allow-modals allow-popups" allow="fullscreen; gamepad; autoplay"></iframe>
 </div>

@@ -2,6 +2,8 @@
 // Claude Code, then drives the window over the Chrome DevTools Protocol.
 // Usage: xvfb-run -a node e2e/drive.js
 const { spawn } = require('child_process');
+// Errors must be blue in every theme: lots of blue, little red.
+function assertBlue(c, msg) { const m = String(c).match(/rgba?\((\d+), (\d+), (\d+)/); require('assert')(m && +m[3] > 180 && +m[1] < 120, (msg || 'error should be blue') + ': ' + c); }
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -123,7 +125,7 @@ class Page {
   async type(text) {
     await this.eval(`const i=document.getElementById('input'); i.value=${JSON.stringify(text)}; i.dispatchEvent(new Event('input')); document.getElementById('send').click();`);
   }
-  idle() { return this.until(`return !document.querySelector('.working') && document.getElementById('send').textContent === '↑'`, 15000, 'reply to finish'); }
+  idle() { return this.until(`return !document.querySelector('.working') && document.getElementById('send').dataset.state === 'send'`, 15000, 'reply to finish'); }
   lastReply() {
     return this.eval(`const rows=[...document.querySelectorAll('.row.assistant')]; const r=rows[rows.length-1]; if(!r) return null;
       return { route: r.querySelector('.route')?.textContent || '', text: r.querySelector('.reply')?.innerText || '', error: r.querySelector('.error')?.textContent || '',
@@ -151,6 +153,7 @@ async function step(name, fn) {
   await page.until(`return document.querySelectorAll('#model option').length > 3`, 10000, 'model list to load');
   await page.shot('01-start');
 
+
   await step('old chats still load and old setting moves to Smart pick', async () => {
     const s = await page.eval(`return { title: document.getElementById('title').textContent, model: document.getElementById('model').value, chats: document.querySelectorAll('.chat-item').length }`);
     assert.strictEqual(s.title, 'Old chat');
@@ -158,7 +161,27 @@ async function step(name, fn) {
     assert.strictEqual(s.chats, 1);
     const r = await page.lastReply();
     assert.strictEqual(r.error, 'API Error: old failure');
-    assert.strictEqual(r.errorColor, 'rgb(10, 132, 255)', 'old error now shows blue');
+    assertBlue(r.errorColor, 'old error now shows blue');
+  });
+
+  await step('a new chat shows the start screen and Ctrl K opens commands', async () => {
+    const before = await page.eval(`return document.querySelector('.chat-item.active') ? document.querySelector('.chat-item.active').dataset.id || null : null`);
+    await page.eval(`document.getElementById('new').click(); return true`);
+    await sleep(250);
+    assert(await page.eval(`return !!document.querySelector('.empty h2')`), 'start screen should show');
+    const prevTheme = await page.eval(`return document.documentElement.dataset.theme`);
+    await page.eval(`setTheme('terminal'); return true`);
+    await sleep(150);
+    await page.shot('00-new-chat');
+    await page.eval(`document.getElementById('palBtn').click(); return true`);
+    await sleep(250);
+    assert(await page.eval(`return !document.getElementById('palette').hidden && document.querySelectorAll('#palList [role=option], #palList li, #palList button').length > 3`), 'command list should open');
+    await page.shot('00-commands');
+    await page.eval(`setTheme(${JSON.stringify(prevTheme)}); return true`);
+    await page.eval(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); document.getElementById('palette').hidden = true; return true`);
+    const first = await page.eval(`const i=[...document.querySelectorAll('.chat-item')].find(n=>/Old chat/.test(n.textContent)); if(i) i.click(); return !!i`);
+    assert(first, 'old chat should still be listed');
+    await sleep(250);
   });
 
   await step('model menu lists Smart pick, FreeLLMAPI Auto and only ready models', async () => {
@@ -237,7 +260,7 @@ async function step(name, fn) {
     assert(d.ok >= 2 && d.ms > 0, JSON.stringify(d));
     assert(st['qwen/qwen3-coder:free'].fail >= 1 && st['qwen/qwen3-coder:free'].lastFail > 0);
     assert(!st['auto:smart'] && !st.auto, 'router entries are not scored');
-    assert.strictEqual(await page.eval(`return [...document.querySelectorAll('.row.assistant')].pop().querySelector('.vote-btn.on')?.textContent`), '👍');
+    assert.strictEqual(await page.eval(`return [...document.querySelectorAll('.row.assistant')].pop().querySelector('.vote-btn.on')?.dataset.v`), 'up');
     await page.eval(`[...document.querySelectorAll('.row.assistant')].pop().querySelector('.vote-btn').click()`); // take it back
     await sleep(600);
     st = JSON.parse(fs.readFileSync(path.join(DATA, 'model-stats.json'), 'utf8'));
@@ -264,7 +287,7 @@ async function step(name, fn) {
     assert.strictEqual(calls().length - before, 4, 'three picks plus the router');
     const r = await page.lastReply();
     assert.strictEqual(r.error, 'API Error: 503 upstream overloaded');
-    assert.strictEqual(r.errorColor, 'rgb(10, 132, 255)');
+    assertBlue(r.errorColor);
     assert(r.meta.includes('Retry'));
     await page.shot('04-error-blue');
     setCtrl({});
@@ -332,7 +355,7 @@ async function step(name, fn) {
 
   await step('Stop ends a running reply', async () => {
     await page.type('slow please');
-    await page.until(`return document.getElementById('send').textContent === '■'`, 3000);
+    await page.until(`return document.getElementById('send').dataset.state === 'stop'`, 3000);
     await sleep(500);
     await page.eval(`document.getElementById('send').click()`);
     await page.idle();
@@ -386,7 +409,7 @@ async function step(name, fn) {
     assert.strictEqual(calls().length, before);
     const r = await page.lastReply();
     assert(r.error.startsWith('None of your image models can run right now.'), r.error);
-    assert.strictEqual(r.errorColor, 'rgb(10, 132, 255)');
+    assertBlue(r.errorColor);
     assert.strictEqual(await page.eval(`return document.getElementById('imgMode').getAttribute('aria-pressed')`), 'false', 'button turns off after sending');
     setImg({});
     await page.eval(`[...document.querySelectorAll('.row.assistant .meta button')].find(b => b.textContent === 'Answer in chat instead').click()`);
@@ -435,7 +458,7 @@ async function step(name, fn) {
     const r = await page.lastReply();
     assert(r.error.startsWith('All your image models are at their free limit or busy right now.'), r.error);
     assert(r.error.includes('I tried'), r.error);
-    assert.strictEqual(r.errorColor, 'rgb(10, 132, 255)');
+    assertBlue(r.errorColor);
     setImg({});
   });
 
@@ -748,12 +771,15 @@ async function step(name, fn) {
     assert.deepStrictEqual(found.redRules, []);
   });
 
-  await step('dark theme also has no red', async () => {
-    await page.eval(`document.getElementById('theme').click()`); // light -> dark
-    await sleep(300);
-    const col = await page.eval(`const d=document.createElement('div'); d.className='error'; document.body.append(d); const c=getComputedStyle(d).color; d.remove(); return c;`);
-    assert.strictEqual(col, 'rgb(64, 156, 255)');
-    await page.eval(`document.getElementById('theme').click()`);
+  await step('every theme shows errors in blue, never red', async () => {
+    const prev = await page.eval(`return state.theme`);
+    for (const t of ['terminal', 'light', 'hacker', 'system']) {
+      await page.eval(`setTheme(${JSON.stringify(t)}); return true`);
+      await sleep(150);
+      const col = await page.eval(`const d=document.createElement('div'); d.className='error'; document.body.append(d); const c=getComputedStyle(d).color; d.remove(); return c;`);
+      assertBlue(col, t + ' error colour');
+    }
+    await page.eval(`setTheme(${JSON.stringify(prev)}); return true`);
   });
 
   await step('chats and the Smart pick setting are saved to chats.json', async () => {

@@ -975,7 +975,7 @@ ipcMain.handle('exportChat', async (e, title, text) => {
   fs.writeFileSync(r.filePath, String(text || ''));
   return true;
 });
-ipcMain.handle('theme', (e, t) => { nativeTheme.themeSource = t === 'hacker' ? 'dark' : ['light', 'dark'].includes(t) ? t : 'system'; });
+ipcMain.handle('theme', (e, t) => { nativeTheme.themeSource = t === 'hacker' || t === 'terminal' ? 'dark' : ['light', 'dark'].includes(t) ? t : 'system'; });
 // Jarvis: the person's own name and inbox, read with their own app password.
 ipcMain.handle('jarvisGet', () => Mail.settings());
 ipcMain.handle('jarvisSave', (e, patch) => Mail.save(patch && typeof patch === 'object' ? patch : {}));

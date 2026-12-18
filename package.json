@@ -36,6 +36,8 @@
       "renderer.js",
       "index.html",
       "style.css",
+      "palette.js",
+      "icons.css",
       "icon.png",
       "package.json"
     ],

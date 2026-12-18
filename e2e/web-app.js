@@ -89,9 +89,9 @@ app.whenReady().then(async () => {
   await win.loadURL(base);
   await sleep(600);
 
-  await step('Opens at phone size with the hacker look and a greeting', async () => {
+  await step('Opens at phone size with the terminal look and a greeting', async () => {
     const r = await js(`({theme:document.documentElement.dataset.theme, empty:!document.querySelector('#empty').hidden, hello:document.querySelector('#hello').textContent, banner:!document.querySelector('#banner').hidden, w:innerWidth})`);
-    assert.strictEqual(r.theme, 'hacker'); assert.ok(r.empty); assert.ok(r.banner); assert.match(r.hello, /What are we building today\?/); assert.ok(r.w <= 400);
+    assert.strictEqual(r.theme, 'terminal'); assert.ok(r.empty); assert.ok(!r.banner, 'no second greeting on the start screen'); assert.match(r.hello, /What are we building today\?/); assert.ok(r.w <= 400);
     await shot('01-start');
   });
 
@@ -181,7 +181,7 @@ app.whenReady().then(async () => {
     assert.match(a.who, /OpenRouter free · qwen\/qwen3-coder/); assert.match(a.text, /OpenRouter free model here/);
     assert.ok(a.notes.some((n) => /Claude turned down the key.*Switched to OpenRouter free/.test(n)), JSON.stringify(a.notes));
     const color = await js(`getComputedStyle([...document.querySelectorAll('.note')].pop()).color`);
-    assert.strictEqual(color, 'rgb(51, 195, 255)');
+    { const c = (color).match(/\d+/g).map(Number); assert.ok(c[2] > 180 && c[0] < 120, 'error text should be blue, got ' + (color)); };
     await shot('06-switched');
   });
 
@@ -222,6 +222,10 @@ app.whenReady().then(async () => {
     await sleep(200);
     assert.strictEqual(await js(`document.documentElement.dataset.theme`), 'light');
     await shot('09-light');
+    await js(`window.__assili.S.theme='hacker';document.documentElement.dataset.theme='hacker'`);
+    await sleep(150);
+    await shot('10-hacker');
+    await js(`window.__assili.S.theme='terminal';document.documentElement.dataset.theme='terminal'`);
   });
 
   await step('Markdown is safe: no HTML from the AI runs in the chat', async () => {

@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const bridge = window.api;
 
-const state = { chats: [], current: null, allowEdits: false, model: 'smart', theme: 'system', modelV: 2, pvWidth: 0 };
+const state = { chats: [], current: null, allowEdits: false, model: 'smart', theme: 'terminal', modelV: 2, pvWidth: 0 };
 const running = new Set();
 let paintQueued = false, query = '', home = '', modelList = [];
 let pv = { url: '', title: '', file: null, block: null }; // what the preview panel shows
@@ -10,12 +10,12 @@ let pvErrors = [];
 let attachments = []; // files waiting to go with the next message: { path, name, url, image }
 let imageMode = false; // the Make a picture button
 
-const themes = { system: 'System', light: 'Light', dark: 'Dark', hacker: 'Hacker' };
+const themes = { terminal: 'Terminal', light: 'Light', hacker: 'Hacker', system: 'System' };
 const starters = [
-  ['🎮', 'Make a fun space shooter game I can play'],
-  ['🌐', 'Build a modern website for a coffee shop'],
-  ['🖼️', 'Draw a picture of a cozy cabin in the snowy mountains at night'],
-  ['📁', 'Explain what the files in this folder do'],
+  ['game', 'Make a fun space shooter game I can play'],
+  ['globe', 'Build a modern website for a coffee shop'],
+  ['image', 'Draw a picture of a cozy cabin in the snowy mountains at night'],
+  ['folder', 'Explain what the files in this folder do'],
 ];
 
 // ---------- small helpers ----------
@@ -25,6 +25,8 @@ function el(cls, text, tag) {
   if (text != null) n.textContent = text;
   return n;
 }
+// A line icon from icons.css. It takes the colour of the text around it.
+function icon(name, extra) { const i = el('ic i-' + name + (extra ? ' ' + extra : ''), null, 'span'); i.setAttribute('aria-hidden', 'true'); return i; }
 function btn(cls, text, onclick, title) {
   const b = el(cls, text, 'button');
   b.type = 'button';
@@ -159,7 +161,9 @@ function messageEl(m, i, all) {
     body.append(partEl(p, m.pending && k === last));
     if (p.file && p.result != null && !p.error) {
       const web = !!Lib.fileKind(p.file);
-      body.append(btn('artifact' + (web ? ' web' : ''), base(p.file), () => previewFile(p.file), 'Preview ' + p.file));
+      const a = btn('artifact' + (web ? ' web' : ''), null, () => previewFile(p.file), 'Preview ' + p.file);
+      a.append(icon(web ? 'globe' : 'file'), el('', base(p.file), 'span'));
+      body.append(a);
     }
   });
   for (const img of m.images || []) body.append(pictureEl(img));
@@ -198,8 +202,10 @@ function voteEl(m) {
     bridge.feedback(m.route.model, m.route.task, next, prev);
     save(); paintAll();
   };
-  const up = btn('vote-btn' + (m.vote === 'up' ? ' on' : ''), '👍', () => cast('up'), 'Good answer. Smart pick will use this model more for ' + (m.route.label || 'this'));
-  const down = btn('vote-btn' + (m.vote === 'down' ? ' on' : ''), '👎', () => cast('down'), 'Poor answer. Smart pick will use this model less for ' + (m.route.label || 'this'));
+  const up = btn('vote-btn' + (m.vote === 'up' ? ' on' : ''), null, () => cast('up'), 'Good answer. Smart pick will use this model more for ' + (m.route.label || 'this'));
+  const down = btn('vote-btn' + (m.vote === 'down' ? ' on' : ''), null, () => cast('down'), 'Poor answer. Smart pick will use this model less for ' + (m.route.label || 'this'));
+  up.dataset.v = 'up'; down.dataset.v = 'down';
+  up.append(icon('thumb')); down.append(icon('thumb', 'down'));
   box.append(up, down);
   return box;
 }
@@ -381,7 +387,7 @@ function updateImageHint() {
   $('imgMode').classList.toggle('on', imageMode);
   $('imgMode').setAttribute('aria-pressed', imageMode ? 'true' : 'false');
   const pics = attachments.some((a) => a.image);
-  $('input').placeholder = imageMode ? (pics ? 'Say how to change the picture' : 'Describe the picture you want') : 'Message Claude';
+  $('input').placeholder = imageMode ? (pics ? 'Say how to change the picture' : 'Describe the picture you want') : 'Ask anything, or describe what to build';
 }
 
 // ---------- lists and layout ----------
@@ -403,9 +409,14 @@ function renderMessages() {
   const c = chat();
   if (!c || !c.messages.length) {
     const empty = el('empty');
-    empty.append(el('spark', '✦'), el('', 'How can I help?', 'h2'), el('', 'Working in ' + (c ? c.folder : home) + ' · Chats stay on this device', 'p'));
+    const h = new Date().getHours();
+    const part = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    const who = window.Jarvis && Jarvis.cfg && Jarvis.cfg.name ? ', ' + Jarvis.cfg.name : '';
+    const status = el('status-line');
+    status.append(el('dot', null, 'span'), el('', 'ready', 'span'), el('sep', '·', 'span'), el('', base(c ? c.folder : home) || (c ? c.folder : home), 'span'));
+    empty.append(status, el('', part + who + '. What are we building?', 'h2'), el('', 'Games, websites, pictures and code. Chats stay on this device.', 'p'));
     const chips = el('chips');
-    for (const [icon, s] of starters) { const b = btn('chip', null, () => { $('input').value = s; send(); }); b.append(el('chip-icon', icon, 'span'), el('', s, 'span')); chips.append(b); }
+    for (const [name, s] of starters) { const b = btn('chip', null, () => { $('input').value = s; send(); }); b.append(icon(name), el('chip-text', s, 'span'), icon('chevron', 'chip-go')); chips.append(b); }
     empty.append(chips);
     box.append(empty);
     return;
@@ -424,7 +435,9 @@ function renderList() {
     const item = el('chat-item' + (c.id === state.current ? ' active' : '') + (running.has(c.id) ? ' busy' : ''));
     const open = btn('chat-open', c.title, () => { if (state.current !== c.id) { closePreview(); clearAttachments(); } state.current = c.id; save(); render(); });
     open.title = c.folder;
-    item.append(open, btn('del', '×', () => deleteChat(c.id), 'Delete chat ' + c.title));
+    const del = btn('del', null, () => deleteChat(c.id), 'Delete chat ' + c.title);
+    del.append(icon('x'));
+    item.append(open, del);
     nav.append(item);
   }
 }
@@ -471,7 +484,7 @@ function render() {
   $('folder').title = 'Working folder: ' + folder + '\nClick to change · Right-click to open it';
   $('edits').checked = !!state.allowEdits;
   const busy = c && running.has(c.id);
-  $('send').textContent = busy ? '■' : '↑';
+  if ($('send').dataset.state !== (busy ? 'stop' : 'send')) { $('send').dataset.state = busy ? 'stop' : 'send'; $('send').replaceChildren(icon(busy ? 'stop' : 'up')); }
   $('send').classList.toggle('stop', !!busy);
   $('send').setAttribute('aria-label', busy ? 'Stop' : 'Send');
   renderList();
@@ -589,18 +602,18 @@ $('model').addEventListener('change', (e) => { state.model = e.target.value; sav
 $('model').addEventListener('focus', () => refreshModels(false));
 $('search').addEventListener('input', (e) => { query = e.target.value; renderList(); });
 $('export').addEventListener('click', () => { const c = chat(); if (c) bridge.exportChat(c.title, Lib.toMarkdown(c)); });
-$('theme').addEventListener('click', () => {
+$('themeBtn').addEventListener('click', () => {
   const keys = Object.keys(themes);
   setTheme(keys[(keys.indexOf(state.theme) + 1) % keys.length]);
   save();
 });
 function setTheme(t) {
-  state.theme = themes[t] ? t : 'system';
+  if (t === 'dark') t = 'terminal'; // the old Dark theme became Terminal
+  state.theme = themes[t] ? t : 'terminal';
   bridge.theme(state.theme);
-  if (state.theme === 'hacker') document.documentElement.dataset.theme = 'hacker';
-  else delete document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = state.theme;
   $('theme').textContent = themes[state.theme];
-  $('theme').title = 'Theme: ' + themes[state.theme] + ' (click to change)';
+  $('themeBtn').title = 'Theme: ' + themes[state.theme] + ' (click to change)';
 }
 $('folder').addEventListener('click', async () => {
   const c = chat();
@@ -660,7 +673,7 @@ async function refreshModels(force) {
     }
     state.current = saved.current;
     state.allowEdits = !!saved.allowEdits;
-    state.theme = saved.theme || 'system';
+    state.theme = saved.theme || 'terminal';
     state.model = typeof saved.model === 'string' ? saved.model : 'smart';
     // Chats from before Smart pick used FreeLLMAPI Auto; switch them over once.
     if (saved.modelV !== 2 && state.model === '') state.model = 'smart';

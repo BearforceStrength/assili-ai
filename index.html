@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: preview:; frame-src preview:; connect-src 'none'; object-src 'none'; base-uri 'none'">
   <title>Assili AI</title>
+  <link rel="stylesheet" href="icons.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,22 +15,24 @@
         <button class="light min" data-win="min" title="Minimize" aria-label="Minimize"></button>
         <button class="light max" data-win="max" title="Zoom" aria-label="Zoom"></button>
       </div>
-      <button id="new" class="icon-btn" title="New chat (Ctrl+N)" aria-label="New chat">✎</button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">›_</span>assili</div>
+      <button id="new" class="icon-btn" title="New chat (Ctrl+N)" aria-label="New chat"><span class="ic i-pen"></span></button>
     </div>
-    <input id="search" type="search" placeholder="Search chats" aria-label="Search chats">
+    <label class="search"><span class="ic i-search" aria-hidden="true"></span><input id="search" type="search" placeholder="Search chats" aria-label="Search chats"><kbd id="palHint" title="Open commands">Ctrl K</kbd></label>
+    <div class="side-label">Recent</div>
     <nav id="chats" aria-label="Chats"></nav>
     <div class="side-foot">
-      <button id="setupBtn" class="foot-btn" title="Set up the AI: free models, Claude Code and your own accounts">⚙ Setup</button>
-      <button id="pluginsBtn" class="foot-btn" title="Plugins: extra skills for coding, games and websites">🧩 Plugins</button>
-      <button id="jarvisBtn" class="foot-btn" title="Jarvis: your name, the deep voice and your email greeting">🎙 Jarvis</button>
-      <button id="theme" class="foot-btn" title="Theme">System</button>
+      <button id="setupBtn" class="foot-btn" title="Set up the AI: free models, Claude Code and your own accounts"><span class="ic i-sliders"></span><span>Setup</span></button>
+      <button id="pluginsBtn" class="foot-btn" title="Plugins: extra skills for coding, games and websites"><span class="ic i-blocks"></span><span>Plugins</span></button>
+      <button id="jarvisBtn" class="foot-btn" title="Jarvis: your name, the deep voice and your email greeting"><span class="ic i-mic"></span><span>Jarvis</span></button>
+      <button id="themeBtn" class="foot-btn" title="Theme"><span class="ic i-contrast"></span><span id="theme">Terminal</span></button>
     </div>
   </aside>
 
   <main id="main">
     <header class="titlebar topbar">
       <div id="title" contenteditable="true" spellcheck="false" aria-label="Chat title">New chat</div>
-      <button id="folder" class="pill" title="Working folder"><span class="pill-icon">📁</span><span id="folderName">Home</span></button>
+      <button id="folder" class="pill" title="Working folder"><span class="ic i-folder pill-icon"></span><span id="folderName">Home</span></button>
       <div class="spacer"></div>
       <label class="switch" title="Let Claude create and edit files in the working folder">
         <input id="edits" type="checkbox"><span class="track"><span class="knob"></span></span><span class="switch-text">Edit files</span>
@@ -38,7 +41,8 @@
         <option value="smart">Smart pick (best model per task)</option>
         <option value="">FreeLLMAPI Auto</option>
       </select>
-      <button id="export" class="icon-btn" title="Export chat as Markdown" aria-label="Export chat">⤓</button>
+      <button id="export" class="icon-btn" title="Export chat as Markdown" aria-label="Export chat"><span class="ic i-download"></span></button>
+      <button id="palBtn" class="icon-btn" title="Commands (Ctrl+K)" aria-label="Open commands"><span class="ic i-command"></span></button>
     </header>
     <section id="messages" aria-live="polite"></section>
     <footer id="composer">
@@ -46,13 +50,17 @@
       <div class="box">
         <div id="attachments" hidden></div>
         <div class="box-row">
-          <button id="attach" class="tool-btn" title="Attach files or pictures (you can also paste or drop them)" aria-label="Attach files">📎</button>
-          <button id="imgMode" class="tool-btn" title="Make a picture with an image model" aria-label="Make a picture" aria-pressed="false">🖼️</button>
-          <textarea id="input" rows="1" placeholder="Message Claude" aria-label="Message"></textarea>
-          <button id="send" aria-label="Send">↑</button>
+          <span class="prompt" aria-hidden="true">›</span>
+          <textarea id="input" rows="1" placeholder="Ask anything, or describe what to build" aria-label="Message"></textarea>
+        </div>
+        <div class="box-tools">
+          <button id="attach" class="tool-btn" title="Attach files or pictures (you can also paste or drop them)" aria-label="Attach files"><span class="ic i-clip"></span></button>
+          <button id="imgMode" class="tool-btn" title="Make a picture with an image model" aria-label="Make a picture" aria-pressed="false"><span class="ic i-image"></span><span class="tool-label">Picture</span></button>
+          <div class="spacer"></div>
+          <button id="send" aria-label="Send" data-state="send"><span class="ic i-up"></span></button>
         </div>
       </div>
-      <div class="hint">Enter to send · Shift+Enter for a new line · Paste or drop pictures and files</div>
+      <div class="hint"><span><kbd>Enter</kbd> send</span><span><kbd>Shift Enter</kbd> new line</span><span><kbd>Ctrl K</kbd> commands</span></div>
     </footer>
   </main>
 
@@ -61,11 +69,11 @@
     <div class="titlebar pv-bar">
       <span id="pvTitle">Preview</span>
       <div class="spacer"></div>
-      <button id="pvReload" class="icon-btn" title="Reload preview" aria-label="Reload preview">↻</button>
-      <button id="pvPop" class="icon-btn" title="Open in its own big window" aria-label="Open in its own window">⧉</button>
+      <button id="pvReload" class="icon-btn" title="Reload preview" aria-label="Reload preview"><span class="ic i-reload"></span></button>
+      <button id="pvPop" class="icon-btn" title="Open in its own big window" aria-label="Open in its own window"><span class="ic i-external"></span></button>
       <button id="pvSave" class="pill" hidden title="Save this page as a file">Save</button>
       <button id="pvOpen" class="pill" hidden>Open in browser</button>
-      <button id="pvClose" class="icon-btn" title="Close preview" aria-label="Close preview">×</button>
+      <button id="pvClose" class="icon-btn" title="Close preview" aria-label="Close preview"><span class="ic i-x"></span></button>
     </div>
     <div id="pvErrors" role="alert" hidden></div>
     <iframe id="pvFrame" title="Preview" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-popups" allow="fullscreen; gamepad; autoplay"></iframe>
@@ -75,7 +83,7 @@
     <div class="setup-box">
       <div class="setup-head">
         <h2 id="setupTitle">Set up Assili AI</h2>
-        <button id="setupClose" class="icon-btn" title="Close" aria-label="Close">×</button>
+        <button id="setupClose" class="icon-btn" title="Close" aria-label="Close"><span class="ic i-x"></span></button>
       </div>
       <div id="setupBody" class="setup-body"></div>
       <progress id="setupProgress" max="100" value="0" hidden></progress>
@@ -89,7 +97,7 @@
     <div class="setup-box">
       <div class="setup-head">
         <h2 id="pluginsTitle">Plugins</h2>
-        <button id="pluginsClose" class="icon-btn" title="Close" aria-label="Close">×</button>
+        <button id="pluginsClose" class="icon-btn" title="Close" aria-label="Close"><span class="ic i-x"></span></button>
       </div>
       <div id="pluginsBody" class="setup-body"></div>
       <div class="setup-foot"><button id="pluginsDone" class="setup-go">Done</button></div>
@@ -101,7 +109,7 @@
     <div class="setup-box">
       <div class="setup-head">
         <h2 id="jarvisTitle">Jarvis</h2>
-        <button id="jarvisClose" class="icon-btn" title="Close" aria-label="Close">×</button>
+        <button id="jarvisClose" class="icon-btn" title="Close" aria-label="Close"><span class="ic i-x"></span></button>
       </div>
       <div class="setup-body">
         <div class="setup-card">
@@ -126,5 +134,12 @@
     </div>
   </div>
   <script src="jarvis-ui.js"></script>
+  <div id="palette" hidden role="dialog" aria-modal="true" aria-label="Commands">
+    <div class="pal-box">
+      <div class="pal-in"><span class="ic i-search" aria-hidden="true"></span><input id="palInput" type="text" placeholder="Type a command or search your chats" aria-label="Command" autocomplete="off" spellcheck="false" role="combobox" aria-controls="palList" aria-expanded="true"><kbd>Esc</kbd></div>
+      <div id="palList" role="listbox" aria-label="Commands"></div>
+    </div>
+  </div>
+  <script src="palette.js"></script>
 </body>
 </html>

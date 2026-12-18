@@ -24,12 +24,14 @@ const PLUGINS = [
 ];
 
 const DEFAULTS = {
-  theme: 'hacker', name: '', voice: false, greet: true, pick: 'auto', image: 'free',
+  theme: 'terminal', name: '', voice: false, greet: true, pick: 'auto', image: 'free',
   keys: { anthropic: '', openai: '', openrouter: '' },
   plugins: Object.fromEntries(PLUGINS.map((p) => [p.id, p.on])),
   phoneReady: false,
 };
 const S = Object.assign({}, DEFAULTS, store.get('settings', {}));
+if (!['terminal', 'hacker', 'light'].includes(S.theme)) S.theme = 'terminal';
+const icon = (name, label) => { const i = document.createElement('span'); i.className = `ic i-${name}`; if (label) i.setAttribute('aria-hidden', 'true'); return i; };
 S.keys = Object.assign({}, DEFAULTS.keys, S.keys || {});
 S.plugins = Object.assign({}, DEFAULTS.plugins, S.plugins || {});
 const saveSettings = () => store.set('settings', S);
@@ -96,7 +98,7 @@ function md(text) {
     const looksHtml = /^\s*(<!doctype|<html|<svg)/i.test(code);
     const run = RUNNABLE.test(lang) || looksHtml;
     html += `<div class="codebox"><div class="code-bar"><span>${esc(lang || 'code')}</span>` +
-      `<button type="button" data-act="copy">Copy</button>${run ? '<button type="button" class="run" data-act="run">▶ Run</button>' : ''}</div>` +
+      `<button type="button" data-act="copy">Copy</button>${run ? '<button type="button" class="run" data-act="run">Run</button>' : ''}</div>` +
       `<pre><code data-lang="${esc(lang)}">${esc(code)}</code></pre></div>`;
   });
   return html;
@@ -399,7 +401,7 @@ function bubbleFor(m) {
     const who = document.createElement('div'); who.className = 'who';
     who.innerHTML = `<span>${esc(m.model || 'Assili AI')}</span>`;
     if (m.content) {
-      const sp = document.createElement('button'); sp.type = 'button'; sp.textContent = '🔊'; sp.title = 'Read out loud';
+      const sp = document.createElement('button'); sp.type = 'button'; sp.append(icon('speaker', true)); sp.title = 'Read out loud'; sp.setAttribute('aria-label', 'Read out loud');
       sp.onclick = () => { unlockVoice(); speak(m.content); }; who.append(sp);
     }
     b.append(who);
@@ -427,19 +429,20 @@ function renderChatList() {
   for (const c of chats) {
     const li = document.createElement('li'); if (current && c.id === current.id) li.className = 'on';
     const o = document.createElement('button'); o.className = 'open'; o.textContent = c.title; o.onclick = () => openChat(c.id);
-    const d = document.createElement('button'); d.className = 'del'; d.textContent = '✕'; d.setAttribute('aria-label', `Delete ${c.title}`);
+    const d = document.createElement('button'); d.className = 'del'; d.append(icon('x', true)); d.setAttribute('aria-label', `Delete ${c.title}`);
     d.onclick = () => { chats = chats.filter((x) => x.id !== c.id); saveChats(); if (current && current.id === c.id) newChat(); else renderChatList(); };
     li.append(o, d); ul.append(li);
   }
 }
-function setChip(t) { $('#modelChip').textContent = t; }
+function setChip(t) { $('#modelName').textContent = t; const sa = $('#statusAi'); if (sa) sa.textContent = S.pick === 'auto' ? 'auto pick' : t; }
 
 // ---------- sending ----------
 let busy = null;
 const input = $('#input'); const sendBtn = $('#sendBtn'); const picBtn = $('#picBtn');
 function setBusy(ctrl) {
   busy = ctrl;
-  sendBtn.classList.toggle('stop', !!ctrl); sendBtn.textContent = ctrl ? '■' : '➤';
+  sendBtn.classList.toggle('stop', !!ctrl); sendBtn.dataset.state = ctrl ? 'stop' : 'send';
+  sendBtn.replaceChildren(icon(ctrl ? 'stop' : 'up', true));
   sendBtn.setAttribute('aria-label', ctrl ? 'Stop' : 'Send');
 }
 async function send(text, opts = {}) {
@@ -560,7 +563,7 @@ input.addEventListener('keydown', (e) => {
 });
 $('#composer').addEventListener('submit', (e) => { e.preventDefault(); if (busy) busy.abort(); else send(input.value); });
 picBtn.onclick = () => { picBtn.setAttribute('aria-pressed', picBtn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); input.focus(); };
-document.querySelectorAll('.idea').forEach((b) => { b.onclick = () => send(b.textContent); });
+document.querySelectorAll('.idea').forEach((b) => { b.onclick = () => send(b.dataset.prompt || b.textContent.trim()); });
 
 // ---------- drawer ----------
 const drawer = $('#drawer');
@@ -573,7 +576,7 @@ $('#newBtn2').onclick = () => { if (!busy) { newChat(); closeDrawer(); } };
 
 // ---------- settings ----------
 const dlg = $('#settings');
-function applyTheme() { document.documentElement.dataset.theme = S.theme; document.querySelector('meta[name="theme-color"]').content = S.theme === 'light' ? '#f7f7f8' : S.theme === 'hacker' ? '#020604' : '#0d0f12'; }
+function applyTheme() { document.documentElement.dataset.theme = S.theme; document.querySelector('meta[name="theme-color"]').content = S.theme === 'light' ? '#f8faf9' : S.theme === 'hacker' ? '#020604' : '#0b0d0c'; }
 function fillSettings() {
   $('#sName').value = S.name; $('#sVoice').checked = S.voice; $('#sGreet').checked = S.greet;
   $('#sTheme').value = S.theme; $('#sPick').value = S.pick; $('#sImage').value = S.image;
@@ -650,9 +653,12 @@ setChip(S.pick === 'auto' ? 'Auto' : NAMES[S.pick]);
 $('#hello').textContent = greeting();
 newChat();
 if (chats.length && Date.now() - chats[0].updated < 6 * 3600e3) openChat(chats[0].id);
-if (S.greet) {
+// On the start screen the big greeting already says hello, so the banner only shows over a reopened chat.
+if (S.greet && !$('#empty').hidden) {
+  $('#hello').classList.add('sayable'); $('#hello').title = 'Say it out loud'; $('#hello').onclick = () => { unlockVoice(); speak(greeting()); };
+} else if (S.greet) {
   const ban = $('#banner');
-  ban.innerHTML = `<span>🎙 ${esc(greeting())}</span><button type="button" class="pill" id="sayHi">🔊</button><button type="button" class="icon-btn" id="byeBan" aria-label="Close">✕</button>`;
+  ban.innerHTML = `<span class="ic i-mic"></span><span class="ban-text">${esc(greeting())}</span><button type="button" class="icon-btn" id="sayHi" aria-label="Say it out loud"><span class="ic i-speaker"></span></button><button type="button" class="icon-btn" id="byeBan" aria-label="Close"><span class="ic i-x"></span></button>`;
   ban.hidden = false;
   $('#sayHi').onclick = () => { unlockVoice(); speak(greeting()); };
   $('#byeBan').onclick = () => { ban.hidden = true; };
