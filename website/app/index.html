@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Assili AI</title>
-<meta name="description" content="Free AI on your phone that builds games, websites and pictures with you. No key needed.">
+<meta name="description" content="Free AI on your phone that builds games, websites and pictures with you.">
 <meta name="theme-color" content="#0b0d0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,7 +36,7 @@
     <section id="empty">
       <div class="status-line"><span class="dot"></span><span>ready</span><span class="sep">·</span><span id="statusAi">free AI, no key</span></div>
       <h1 id="hello">What are we building today?</h1>
-      <p class="sub">Games, websites and pictures. Free, no key needed.</p>
+      <p class="sub">Games, websites and pictures, with free AI.</p>
       <div class="ideas">
         <button class="idea" data-prompt="Make a snake game I can play with touch"><span class="ic i-game"></span><span class="idea-text">Make a snake game I can play with touch</span><span class="ic i-chevron"></span></button>
         <button class="idea" data-prompt="Build a website for a phone repair shop"><span class="ic i-globe"></span><span class="idea-text">Build a website for a phone repair shop</span><span class="ic i-chevron"></span></button>
@@ -48,14 +48,19 @@
   </main>
 
   <form id="composer" autocomplete="off">
+    <div id="plusMenu" class="plus-menu" role="menu" aria-label="More" hidden>
+      <button type="button" role="menuitemcheckbox" aria-checked="false" data-act="picture"><span class="pm-ic"><span class="ic i-image"></span></span><span class="pm-t"><b>Make a picture</b><small>The next message becomes a picture</small></span></button>
+      <button type="button" role="menuitemcheckbox" aria-checked="false" data-act="voice"><span class="pm-ic"><span class="ic i-speaker"></span></span><span class="pm-t"><b>Jarvis voice</b><small>Read replies out loud</small></span><span class="pm-on" aria-hidden="true"></span></button>
+      <button type="button" role="menuitem" data-act="plugins"><span class="pm-ic"><span class="ic i-blocks"></span></span><span class="pm-t"><b>Plugins</b><small>Game Studio, Website Pro and more</small></span></button>
+      <button type="button" role="menuitem" data-act="new"><span class="pm-ic"><span class="ic i-pen"></span></span><span class="pm-t"><b>New chat</b><small>Start fresh</small></span></button>
+      <button type="button" role="menuitem" data-act="setup"><span class="pm-ic"><span class="ic i-key"></span></span><span class="pm-t"><b>Set up AI</b><small>Free key, Claude, GPT or on-phone</small></span></button>
+      <button type="button" role="menuitem" data-act="settings"><span class="pm-ic"><span class="ic i-sliders"></span></span><span class="pm-t"><b>Settings</b><small>Your name, AI, keys and look</small></span></button>
+    </div>
     <div class="box">
+      <div class="mode-row" id="modeRow" hidden><button type="button" class="mode-chip" id="picBtn" aria-pressed="false" aria-label="Picture mode on. Tap to turn off"><span class="ic i-image"></span>Picture<span class="ic i-x"></span></button></div>
       <div class="box-row">
-        <span class="prompt" aria-hidden="true">›</span>
+        <button type="button" class="plus-btn" id="plusBtn" aria-label="More options" aria-haspopup="menu" aria-expanded="false" aria-controls="plusMenu"><span class="ic i-plus"></span></button>
         <textarea id="input" rows="1" placeholder="Ask, or describe what to build" enterkeyhint="send"></textarea>
-      </div>
-      <div class="box-tools">
-        <button type="button" class="tool-btn" id="picBtn" aria-pressed="false" aria-label="Make a picture" title="Make a picture"><span class="ic i-image"></span><span>Picture</span></button>
-        <span class="spacer"></span>
         <button type="submit" class="send" id="sendBtn" aria-label="Send" data-state="send"><span class="ic i-up"></span></button>
       </div>
     </div>
@@ -79,7 +84,7 @@
     <h3>You</h3>
     <label class="field">Your name, so Jarvis can greet you<input id="sName" maxlength="40" placeholder="Your first name"></label>
     <label class="row"><input type="checkbox" id="sVoice"> Read replies out loud in a deep voice</label>
-    <label class="row"><input type="checkbox" id="sGreet"> Greet me when I open the app</label>
+    <label class="row"><input type="checkbox" id="sGreet"> Startup animation and Jarvis welcome</label>
     <button type="button" class="pill" id="testVoice"><span class="ic i-speaker"></span>Test the voice</button>
     <label class="field">Look
       <select id="sTheme"><option value="terminal">Terminal</option><option value="hacker">Hacker</option><option value="light">Light</option></select>
@@ -92,14 +97,19 @@
         <option value="anthropic">Claude (your key)</option>
         <option value="openai">GPT (your key)</option>
         <option value="openrouter">Free models on OpenRouter (free key)</option>
-        <option value="free">Free AI, no key</option>
+        <option value="free">Free AI (Pollinations)</option>
         <option value="phone">On this phone</option>
       </select>
     </label>
-    <p class="tip" id="freeInfo">Free AI with no key works straight away, with limits: one message every 30 seconds and about 100 a day on each network. Add a key below for faster, smarter answers.</p>
+    <p class="tip" id="freeInfo">The free AI works best with a free Pollinations key. With no key it may not answer, since Pollinations now asks for one.</p>
+    <button type="button" class="pill" id="runSetup"><span class="ic i-key"></span>Set up AI again</button>
 
     <h3>Your own keys <span class="muted">(optional)</span></h3>
     <p class="tip">Keys stay on this phone. Each one is only ever sent to its own company, and Assili AI never sees it.</p>
+    <div class="key" data-p="pollinations">
+      <label class="field">Pollinations key, free to make <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">get one</a><input type="password" id="kPollinations" placeholder="pk_…" spellcheck="false" autocapitalize="off"></label>
+      <span class="kstat"></span>
+    </div>
     <div class="key" data-p="anthropic">
       <label class="field">Claude API key <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">get one</a><input type="password" id="kAnthropic" placeholder="sk-ant-…" spellcheck="false" autocapitalize="off"></label>
       <span class="kstat"></span>
@@ -117,7 +127,7 @@
 
     <h3>Pictures</h3>
     <label class="field">Picture maker
-      <select id="sImage"><option value="free">Free, no key (768 px, small logo)</option><option value="openai">OpenAI, with your key (charged to your OpenAI account)</option></select>
+      <select id="sImage"><option value="free">Free (Pollinations)</option><option value="openai">OpenAI, with your key (charged to your OpenAI account)</option></select>
     </label>
 
     <h3>Plugins</h3>
@@ -137,6 +147,79 @@
     <p class="tip">Free AI and pictures run on Pollinations.ai. On-phone AI uses WebLLM. Messages go only to the AI you use.</p>
   </form>
 </dialog>
+
+
+<div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+  <div class="setup-card">
+    <div class="setup-top"><img src="/logo.svg" alt="" width="28" height="28"><span class="setup-steps" aria-hidden="true"><i></i><i></i><i></i></span><button type="button" class="link-btn" id="setupSkip">Skip</button></div>
+
+    <section class="setup-step" data-step="1">
+      <p class="setup-kicker">Setup · 1 of 3</p>
+      <h2 id="setupTitle">Hi, I’m Jarvis. What should I call you?</h2>
+      <p class="setup-sub">I’ll greet you by name when you open the app.</p>
+      <input id="setupName" class="setup-input" maxlength="40" placeholder="Your first name" autocomplete="given-name" enterkeyhint="next">
+      <button type="button" class="setup-go" id="setupNext1">Continue</button>
+    </section>
+
+    <section class="setup-step" data-step="2" hidden>
+      <p class="setup-kicker">Setup · 2 of 3</p>
+      <h2>How should your AI run?</h2>
+      <p class="setup-sub">You can change this any time in Settings.</p>
+      <div class="setup-opts" role="radiogroup" aria-label="AI choice">
+        <button type="button" role="radio" class="setup-opt" data-opt="pollinations"><span class="ic i-key"></span><span><b>Free AI with a free key</b><small>Best start. Make a key in about a minute, no card.</small></span><em>Free</em></button>
+        <button type="button" role="radio" class="setup-opt" data-opt="openrouter"><span class="ic i-globe"></span><span><b>Free models on OpenRouter</b><small>Lots of free models, with a free key.</small></span><em>Free</em></button>
+        <button type="button" role="radio" class="setup-opt" data-opt="premium"><span class="ic i-chat"></span><span><b>Claude or GPT</b><small>Paste your own API key. Paid by you, to that company.</small></span><em>Your key</em></button>
+        <button type="button" role="radio" class="setup-opt" data-opt="phone"><span class="ic i-cpu"></span><span><b>On this phone</b><small>No key at all. One 1.4 GB download, then works offline.</small></span><em>No key</em></button>
+      </div>
+      <button type="button" class="setup-go" id="setupNext2" disabled>Continue</button>
+    </section>
+
+    <section class="setup-step" data-step="3" hidden>
+      <p class="setup-kicker">Setup · 3 of 3</p>
+      <h2 id="setupKeyTitle">Connect your AI</h2>
+      <ol class="setup-how" id="setupHow"></ol>
+      <div id="setupFields"></div>
+      <div class="progress" id="setupProg" hidden><div></div><span></span></div>
+      <p class="setup-result" id="setupResult" role="status"></p>
+      <button type="button" class="setup-go" id="setupTest">Connect and test</button>
+      <button type="button" class="link-btn" id="setupBack">Back</button>
+    </section>
+
+    <section class="setup-step" data-step="4" hidden>
+      <div class="setup-done"><span class="ic i-check"></span></div>
+      <h2 id="setupDoneTitle">You’re all set.</h2>
+      <p class="setup-sub" id="setupDoneSub"></p>
+      <button type="button" class="setup-go" id="setupFinish">Start</button>
+    </section>
+    <p class="setup-foot">Keys stay on this device and only go to their own company.</p>
+  </div>
+</div>
+
+<div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="intro-in">
+    <svg class="intro-mark" viewBox="-256 -256 512 512" aria-hidden="true">
+      <defs>
+        <path id="iLens" pathLength="1" d="M0-72.9A300 300 0 0 1 196 0A300 300 0 0 1-196 0A300 300 0 0 1 0-72.9Z"/>
+        <path id="iLeaf" d="M-150 0Q-112-30-70-34Q-100 4-150 0Z"/>
+        <clipPath id="iOver"><rect x="0" y="-256" width="256" height="256"/><rect x="-256" y="0" width="256" height="256"/></clipPath>
+      </defs>
+      <circle class="d d1" pathLength="1" r="212" stroke-width="16" transform="rotate(-90)"/>
+      <circle class="d d1 thin" pathLength="1" r="188" stroke-width="5" transform="rotate(90)"/>
+      <g class="d d2 knot" stroke-linejoin="round">
+        <use href="#iLens" class="gap" transform="rotate(45)" stroke-width="44"/><use href="#iLens" transform="rotate(45)" stroke-width="20"/>
+        <use href="#iLens" class="gap" transform="rotate(-45)" stroke-width="44"/><use href="#iLens" transform="rotate(-45)" stroke-width="20"/>
+        <g clip-path="url(#iOver)"><use href="#iLens" class="gap" transform="rotate(45)" stroke-width="44"/><use href="#iLens" transform="rotate(45)" stroke-width="20"/></g>
+      </g>
+      <g class="leafs"><use href="#iLeaf" transform="rotate(45)"/><use href="#iLeaf" transform="rotate(135)"/><use href="#iLeaf" transform="rotate(225)"/><use href="#iLeaf" transform="rotate(315)"/></g>
+      <g class="star"><path d="M0-62L9-9L62 0L9 9L0 62L-9 9L-62 0L-9-9Z"/><circle class="hole" r="11"/><circle r="6"/></g>
+    </svg>
+    <div class="intro-label"><span class="dot"></span>JARVIS · online</div>
+    <h1 id="introTitle" class="intro-title"></h1>
+    <ul id="introList" class="intro-list"></ul>
+    <p id="introHint" class="intro-hint"><span class="ic i-speaker"></span><span>Tap to hear Jarvis</span></p>
+  </div>
+</div>
 
 <div id="preview" hidden>
   <div class="preview-bar">

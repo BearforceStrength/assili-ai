@@ -41,15 +41,24 @@ async function mock(req) {
   const u = new URL(req.url);
   const headers = Object.fromEntries(req.headers.entries());
   const body = req.method === 'POST' ? await req.text() : '';
-  seen.push({ host: u.host, path: u.pathname, method: req.method, headers, body });
+  seen.push({ host: u.host, path: u.pathname, search: u.search, method: req.method, headers, body });
   if (req.method === 'OPTIONS') return reply('', 204);
   const last = () => { try { const j = JSON.parse(body); const m = j.messages.filter((x) => x.role === 'user').pop(); return m ? m.content : ''; } catch { return ''; } };
   if (u.host === 'text.pollinations.ai') {
     if (u.pathname === '/models') return reply(JSON.stringify([{ name: 'openai', description: 'GPT-OSS 20B' }]));
-    if (mode.free === 'limit') return reply(JSON.stringify({ error: 'limit' }), 402, 'application/json', { 'retry-after': '40' });
+    if (mode.free === 'limit') return reply(JSON.stringify({ error: 'limit' }), 429, 'application/json', { 'retry-after': '40' });
+    if (mode.free === 'needkey') return reply(JSON.stringify({ error: 'key required' }), 401);
     const q = last();
     const text = /broken/i.test(q) ? `Here you go.\n\n${BROKEN}` : /snake|game/i.test(q) ? `Here is your **snake game**.\n\n${GAME}\n\nTap Run to play.` : 'Hello from the free AI.';
     return reply(sse(text.match(/[\s\S]{1,12}/g)), 200, 'text/event-stream');
+  }
+  if (u.host === 'gen.pollinations.ai') {
+    if (u.pathname === '/v1/models') return reply(JSON.stringify({ data: [{ id: 'mistral' }, { id: 'openai' }] }));
+    const good = headers.authorization === 'Bearer pk_good' || u.searchParams.get('key') === 'pk_good';
+    if (!good) return reply(JSON.stringify({ error: { message: 'invalid key' } }), 401);
+    if (u.pathname.startsWith('/image/')) return reply(fs.readFileSync(path.join(SITE, 'app', 'icon-192.png')), 200, 'image/png');
+    if (/"max_tokens":5/.test(body)) return reply(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }));
+    return reply(sse(['Hello from Pollinations ', 'with your free key.']), 200, 'text/event-stream');
   }
   if (u.host === 'image.pollinations.ai') return reply(fs.readFileSync(path.join(SITE, 'app', 'icon-192.png')), 200, 'image/png');
   if (u.host === 'api.anthropic.com') {
@@ -95,7 +104,93 @@ app.whenReady().then(async () => {
     await shot('01-start');
   });
 
+  await step('First open goes through setup: name, pick an AI, connect and test a key', async () => {
+    const q = (sel) => js(`!document.querySelector(${JSON.stringify(sel)}).hidden`);
+    assert.ok(await q('#setup'), 'setup shows on first open');
+    assert.ok(await js(`document.querySelector('#intro').hidden`), 'welcome waits until setup is done');
+    await shot('s1-name');
+    await js(`document.querySelector('#setupName').value='Thomas';document.querySelector('#setupNext1').click()`); await sleep(450);
+    assert.ok(await js(`document.querySelector('#setupNext2').disabled`), 'needs a choice first');
+    await js(`document.querySelector('[data-opt="pollinations"]').click()`); await sleep(100);
+    await shot('s2-choose');
+    await js(`document.querySelector('#setupNext2').click()`); await sleep(450);
+    await js(`document.querySelector('#setupFields input').value='pk_wrong';document.querySelector('#setupTest').click()`);
+    await waitFor(`document.querySelector('#setupResult').classList.contains('bad')`);
+    assert.match(await js(`document.querySelector('#setupResult').textContent`), /didn’t accept that key/);
+    await shot('s3-bad-key');
+    await js(`document.querySelector('#setupFields input').value='pk_good';document.querySelector('#setupTest').click()`);
+    await waitFor(`!document.querySelector('.setup-step[data-step="4"]').hidden`);
+    assert.match(await js(`document.querySelector('#setupDoneTitle').textContent`), /You’re all set, Thomas\./);
+    await shot('s4-done');
+    await js(`document.querySelector('#setupFinish').click()`); await sleep(500);
+    assert.ok(await js(`document.querySelector('#setup').hidden`), 'setup closed');
+    const st = await js(`JSON.parse(localStorage.getItem('assili.settings'))`);
+    assert.strictEqual(st.setupDone, true); assert.strictEqual(st.keys.pollinations, 'pk_good'); assert.strictEqual(st.name, 'Thomas');
+  });
+
+  await step('Startup animation shows a Jarvis welcome, then closes on a tap', async () => {
+    await sleep(2600);
+    const r = await js(`({open:!document.querySelector('#intro').hidden, title:document.querySelector('#introTitle').textContent})`);
+    assert.ok(r.open, 'intro is showing'); assert.match(r.title, /^Welcome, Thomas\./);
+    await shot('00-intro');
+    await js(`document.querySelector('#intro').click()`); await sleep(200);
+    await js(`document.querySelector('#intro').click()`); await sleep(600);
+    assert.ok(await js(`document.querySelector('#intro').hidden`), 'intro closed');
+  });
+
+  await step('Welcome lists what happened while you were away, and says just Welcome, name when nothing did', async () => {
+    await js(`(()=>{window.__assili.S.name='Thomas';window.__assili.addAway('Finished my reply in "Snake game"','chat');window.__assili.showIntro()})()`);
+    await sleep(3000);
+    const r = await js(`({title:document.querySelector('#introTitle').textContent, items:[...document.querySelectorAll('#introList li')].map(l=>l.textContent)})`);
+    assert.match(r.title, /^Welcome back, Thomas\./); assert.deepStrictEqual(r.items, ['Finished my reply in "Snake game"']);
+    await shot('00-intro-away');
+    await js(`window.__assili.closeIntro()`); await sleep(500);
+    await js(`window.__assili.showIntro()`); await sleep(3000);
+    const r2 = await js(`({title:document.querySelector('#introTitle').textContent, n:document.querySelectorAll('#introList li').length})`);
+    assert.match(r2.title, /^Welcome, Thomas\./); assert.strictEqual(r2.n, 0);
+    await js(`window.__assili.closeIntro();window.__assili.S.name=''`); await sleep(500);
+  });
+
+  await step('Plus button opens a menu, and Make a picture turns on picture mode', async () => {
+    await js(`document.querySelector('#plusBtn').click()`); await sleep(250);
+    assert.ok(await js(`!document.querySelector('#plusMenu').hidden`), 'menu open');
+    await shot('00-plus-menu');
+    await js(`document.querySelector('#plusMenu [data-act="picture"]').click()`); await sleep(250);
+    const r = await js(`({menu:!document.querySelector('#plusMenu').hidden, chip:!document.querySelector('#modeRow').hidden, pressed:document.querySelector('#picBtn').getAttribute('aria-pressed'), ph:document.querySelector('#input').placeholder})`);
+    assert.ok(!r.menu); assert.ok(r.chip); assert.strictEqual(r.pressed, 'true'); assert.strictEqual(r.ph, 'Describe the picture');
+    await shot('00-picture-mode');
+    await js(`document.querySelector('#picBtn').click()`); await sleep(150);
+    assert.ok(await js(`document.querySelector('#modeRow').hidden`), 'chip off');
+  });
+
+  await step('With a free Pollinations key, chat and pictures use the key with no waiting', async () => {
+    await sendText('Hi there');
+    await idle();
+    const a = await lastAi();
+    assert.match(a.text, /Hello from Pollinations with your free key/);
+    const post = seen.filter((s) => s.host === 'gen.pollinations.ai' && s.path === '/v1/chat/completions' && !/"max_tokens":5/.test(s.body)).pop();
+    assert.ok(post, 'went to gen.pollinations.ai'); assert.strictEqual(post.headers.authorization, 'Bearer pk_good');
+    assert.strictEqual(JSON.parse(post.body).model, 'openai');
+    await js(`window.__assili.setPicture(true)`); await sendText('a neon fox'); await idle();
+    const src = await js(`(()=>{const i=[...document.querySelectorAll('.msg.ai img')].pop();return i&&i.src})()`);
+    assert.match(src || '', /^https:\/\/gen\.pollinations\.ai\/image\/a%20neon%20fox\?.*key=pk_good/);
+    await shot('11-with-key');
+    await js(`(()=>{window.__assili.S.keys.pollinations='';localStorage.setItem('assili.settings',JSON.stringify(window.__assili.S));localStorage.setItem('assili.picLast','0')})()`);
+    await js(`document.querySelector('#newBtn').click()`);
+  });
+
+  await step('With no key, a free AI that now needs a key says so and points to setup', async () => {
+    mode.free = 'needkey';
+    await js(`localStorage.setItem('assili.freeLast','0')`);
+    await sendText('Tell me a fact'); await idle();
+    const a = await lastAi();
+    assert.ok(a.notes.some((n) => /asks for a free key.*Set up AI/.test(n)), JSON.stringify(a.notes));
+    mode.free = 'ok';
+    await js(`document.querySelector('#newBtn').click()`);
+  });
+
   await step('Free AI with no key answers and shows a Run button for the game', async () => {
+    await js(`localStorage.setItem('assili.freeLast','0')`);
     await sendText('Make a snake game I can play with touch');
     await idle();
     const a = await lastAi();
@@ -186,20 +281,21 @@ app.whenReady().then(async () => {
   });
 
   await step('When the free AI is at its limit it explains what to do', async () => {
-    await js(`(()=>{const s=JSON.parse(localStorage.getItem('assili.settings'));s.keys={anthropic:'',openai:'',openrouter:''};localStorage.setItem('assili.settings',JSON.stringify(s));localStorage.setItem('assili.freeLast','0')})()`);
+    await js(`(()=>{const s=JSON.parse(localStorage.getItem('assili.settings'));s.keys={anthropic:'',openai:'',openrouter:'',pollinations:''};localStorage.setItem('assili.settings',JSON.stringify(s));localStorage.setItem('assili.freeLast','0')})()`);
     mode.free = 'limit';
     await win.loadURL(base); await sleep(500);
     await sendText('Tell me a joke');
     await idle();
     const a = await lastAi();
-    assert.ok(a.notes.some((n) => /at its limit for now, try again in 40 seconds.*free OpenRouter key/.test(n)), JSON.stringify(a.notes));
+    assert.ok(a.notes.some((n) => /at its limit for now, try again in 40 seconds.*Set up AI/.test(n)), JSON.stringify(a.notes));
     mode.free = 'ok';
   });
 
   await step('Keys only ever go to their own company', async () => {
     for (const s of seen) {
       if (s.headers['x-api-key']) assert.strictEqual(s.host, 'api.anthropic.com');
-      if (s.headers.authorization) assert.ok(['openrouter.ai', 'api.openai.com'].includes(s.host), `${s.host} got an authorization header`);
+      if (s.headers.authorization) assert.ok(['openrouter.ai', 'api.openai.com', 'gen.pollinations.ai'].includes(s.host), `${s.host} got an authorization header`);
+      if (/[?&]key=/.test(s.search)) assert.strictEqual(s.host, 'gen.pollinations.ai');
     }
   });
 
@@ -216,7 +312,7 @@ app.whenReady().then(async () => {
     await js(`document.querySelector('#setBtn').click()`);
     await sleep(300);
     const r = await js(`({open:document.querySelector('#settings').open, plugs:document.querySelectorAll('[data-plug]').length, keys:document.querySelectorAll('.key').length})`);
-    assert.ok(r.open); assert.strictEqual(r.plugs, 5); assert.strictEqual(r.keys, 3);
+    assert.ok(r.open); assert.strictEqual(r.plugs, 5); assert.strictEqual(r.keys, 4);
     await shot('08-settings');
     await js(`document.querySelector('#sTheme').value='light';document.querySelector('#sTheme').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#settings').close()`);
     await sleep(200);

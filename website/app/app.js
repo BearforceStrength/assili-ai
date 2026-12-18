@@ -25,7 +25,8 @@ const PLUGINS = [
 
 const DEFAULTS = {
   theme: 'terminal', name: '', voice: false, greet: true, pick: 'auto', image: 'free',
-  keys: { anthropic: '', openai: '', openrouter: '' },
+  keys: { anthropic: '', openai: '', openrouter: '', pollinations: '' },
+  setupDone: false,
   plugins: Object.fromEntries(PLUGINS.map((p) => [p.id, p.on])),
   phoneReady: false,
 };
@@ -147,7 +148,7 @@ async function listModels(p) {
       const r = await fetch('https://openrouter.ai/api/v1/models');
       if (r.ok) list = (await r.json()).data.filter((m) => /:free$/.test(m.id)).map((m) => ({ id: m.id, t: m.created || 0, ctx: m.context_length || 0 }));
     } else if (p === 'free') {
-      const r = await fetch('https://text.pollinations.ai/models');
+      const r = await fetch(S.keys.pollinations ? 'https://gen.pollinations.ai/v1/models' : 'https://text.pollinations.ai/models');
       if (r.ok) { const j = await r.json(); list = (Array.isArray(j) ? j : j.data || []).map((m) => ({ id: typeof m === 'string' ? m : (m.name || m.id), t: 0 })).filter((m) => m.id); }
     }
   } catch { /* fall back to the defaults below */ }
@@ -172,10 +173,11 @@ async function pickModel(p, k) {
     for (const rx of prefer) { const m = newest(list.filter((x) => rx.test(x.id))); if (m) return m.id; }
     return (newest(list) || { id: 'deepseek/deepseek-chat-v3-0324:free' }).id;
   }
-  if (p === 'free') return (list[0] && list[0].id) || 'openai';
+  if (p === 'free') { const ids = list.map((m) => m.id); return ['openai', 'openai-fast', 'mistral'].find((x) => ids.includes(x)) || (list[0] && list[0].id) || 'openai'; }
   return phoneModelId();
 }
 const NAMES = { anthropic: 'Claude', openai: 'GPT', openrouter: 'OpenRouter free', free: 'Free AI', phone: 'On this phone' };
+const FREE_KEYLESS_MSG = 'The free AI with no key isn’t answering right now, because Pollinations now asks for a free key.';
 function available(p) {
   if (p === 'anthropic' || p === 'openai' || p === 'openrouter') return !!S.keys[p];
   if (p === 'phone') return S.phoneReady && !!navigator.gpu;
@@ -266,6 +268,10 @@ async function* chatOpenAICompat({ url, key, model, who, small, maxChars, maxTok
 const FREE_GAP = 31000;
 function freeWait() { return Math.max(0, store.get('freeLast', 0) + FREE_GAP - Date.now()); }
 async function* chatFree(model, msgs, signal, onWait) {
+  if (S.keys.pollinations) {
+    yield* chatOpenAICompat({ url: 'https://gen.pollinations.ai/v1/chat/completions', key: S.keys.pollinations, model, who: 'Pollinations', maxChars: 30000, maxTokens: 4000 }, msgs, signal);
+    return;
+  }
   let wait = freeWait();
   while (wait > 0) {
     if (signal.aborted) return;
@@ -277,6 +283,9 @@ async function* chatFree(model, msgs, signal, onWait) {
   store.set('freeLast', Date.now());
   try {
     yield* chatOpenAICompat({ url: 'https://text.pollinations.ai/openai', model, who: 'The free AI', small: false, maxChars: 12000, maxTokens: 1500 }, msgs, signal);
+  } catch (e) {
+    if (e.name === 'AbortError' || signal.aborted || e.status === 429) throw e;
+    throw new ApiError(FREE_KEYLESS_MSG, e.status || 0);
   } finally { store.set('freeLast', Date.now()); }
 }
 
@@ -317,7 +326,7 @@ function runProvider(p, model, msgs, signal, ui) {
   if (p === 'anthropic') return chatAnthropic(model, msgs, signal);
   if (p === 'openai') return chatOpenAICompat({ url: 'https://api.openai.com/v1/chat/completions', key: S.keys.openai, model, who: 'OpenAI' }, msgs, signal);
   if (p === 'openrouter') return chatOpenAICompat({ url: 'https://openrouter.ai/api/v1/chat/completions', key: S.keys.openrouter, model, who: 'OpenRouter', maxChars: 60000 }, msgs, signal);
-  if (p === 'free') return chatFree(model, msgs, signal, (s) => ui.status(s ? `The free AI takes one message every 30 seconds. Sending in ${s}s…` : ''));
+  if (p === 'free') return chatFree(model, msgs, signal, (s) => ui.status(s ? `The free AI with no key takes one message every 30 seconds. Sending in ${s}s…` : ''));
   return chatPhone(msgs, signal, ui.status);
 }
 
@@ -336,7 +345,8 @@ async function makePicture(prompt, signal, ui) {
     if (!d) throw new ApiError('OpenAI sent back no picture.', 500);
     return { src: d.b64_json ? `data:image/png;base64,${d.b64_json}` : d.url, by: 'OpenAI' };
   }
-  let wait = Math.max(0, store.get('picLast', 0) + PIC_GAP - Date.now());
+  const pk = S.keys.pollinations;
+  let wait = pk ? 0 : Math.max(0, store.get('picLast', 0) + PIC_GAP - Date.now());
   while (wait > 0) {
     if (signal.aborted) throw new DOMException('stopped', 'AbortError');
     ui.status(`The free picture maker takes one picture every 45 seconds. Starting in ${Math.ceil(wait / 1000)}s…`);
@@ -346,16 +356,19 @@ async function makePicture(prompt, signal, ui) {
   ui.status('Making your picture…');
   store.set('picLast', Date.now());
   const seed = Math.floor(Math.random() * 1e9);
-  const src = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.slice(0, 900))}?width=768&height=768&seed=${seed}`;
+  const enc = encodeURIComponent(prompt.slice(0, 900));
+  const src = pk
+    ? `https://gen.pollinations.ai/image/${enc}?width=1024&height=1024&seed=${seed}&key=${encodeURIComponent(pk)}`
+    : `https://image.pollinations.ai/prompt/${enc}?width=768&height=768&seed=${seed}`;
   await new Promise((resolve, reject) => {
     const img = new Image();
     const t = setTimeout(() => reject(new ApiError('The free picture maker took too long. Try again in a minute.', 504)), 120000);
     img.onload = () => { clearTimeout(t); resolve(); };
-    img.onerror = () => { clearTimeout(t); reject(new ApiError(`The free picture maker is busy or at its limit. Try again in a minute${S.keys.openai ? ', or switch Pictures to OpenAI in Settings' : ''}.`, 429)); };
+    img.onerror = () => { clearTimeout(t); reject(new ApiError(pk ? 'Pollinations didn’t send a picture. Your free key may be out of credit for today, or the key is wrong. Check it in Settings.' : `The free picture maker with no key is busy or at its limit. Try again in a minute, or add a free key in Set up AI${S.keys.openai ? ', or switch Pictures to OpenAI in Settings' : ''}.`, 429)); };
     signal.addEventListener('abort', () => { clearTimeout(t); img.src = ''; reject(new DOMException('stopped', 'AbortError')); });
     img.src = src;
   });
-  return { src, by: 'Free picture maker' };
+  return { src, by: pk ? 'Pollinations' : 'Free picture maker' };
 }
 
 // ---------- voice ----------
@@ -456,7 +469,7 @@ async function send(text, opts = {}) {
   current.messages.push(ai);
   commitChat(); render();
   [...msgBox.querySelectorAll('.msg')].slice(-2).forEach((n) => n.classList.add('fresh'));
-  input.value = ''; autosize(); picBtn.setAttribute('aria-pressed', 'false');
+  input.value = ''; autosize(); setPicture(false);
 
   const row = msgBox.lastElementChild; const body = row.querySelector('.body'); const whoName = row.querySelector('.who span');
   const statusEl = document.createElement('div'); statusEl.className = 'note'; statusEl.hidden = true; body.after(statusEl);
@@ -495,6 +508,7 @@ async function send(text, opts = {}) {
           done = true; break;
         } catch (e) {
           if (e.name === 'AbortError' || ctrl.signal.aborted) break;
+          if (e instanceof TypeError) e = new ApiError(`${NAMES[p]} couldn’t be reached. Check your internet.`, 0);
           lastErr = e;
           if (ai.content.trim()) { ai.notes.push(`${NAMES[p]} stopped partway: ${e.message}`); done = true; break; }
           const next = tries[tries.indexOf(p) + 1];
@@ -504,7 +518,7 @@ async function send(text, opts = {}) {
       }
       if (!done && !ctrl.signal.aborted) {
         let tip = '';
-        if (!S.keys.openrouter && !S.keys.anthropic && !S.keys.openai) tip = ' For no waiting, add a free OpenRouter key in Settings, or download the on-phone AI.';
+        if (!S.keys.openrouter && !S.keys.anthropic && !S.keys.openai && !S.keys.pollinations) tip = ' Tap Set up AI in the plus menu to add a free key in about a minute.';
         throw new ApiError(`${lastErr ? lastErr.message : 'No AI answered.'}${tip}`, lastErr ? lastErr.status : 0);
       }
     }
@@ -517,6 +531,7 @@ async function send(text, opts = {}) {
     body.classList.remove('typing'); setBusy(null);
     commitChat(); render();
     if (S.voice && ai.content && !ctrl.signal.aborted) speak(ai.content);
+    if (document.hidden && !ctrl.signal.aborted && (ai.content || ai.image)) addAway(picture ? `Finished your picture in "${current.title}"` : `Finished my reply in "${current.title}"`, picture ? 'image' : 'chat');
   }
 }
 
@@ -562,7 +577,31 @@ input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); }
 });
 $('#composer').addEventListener('submit', (e) => { e.preventDefault(); if (busy) busy.abort(); else send(input.value); });
-picBtn.onclick = () => { picBtn.setAttribute('aria-pressed', picBtn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); input.focus(); };
+// ---------- plus menu ----------
+const plusBtn = $('#plusBtn'); const plusMenu = $('#plusMenu');
+function setPicture(on) {
+  picBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); $('#modeRow').hidden = !on;
+  plusMenu.querySelector('[data-act="picture"]').setAttribute('aria-checked', on ? 'true' : 'false');
+  input.placeholder = on ? 'Describe the picture' : 'Ask, or describe what to build';
+}
+function openPlus(open) {
+  plusMenu.hidden = !open; plusBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) plusMenu.querySelector('[data-act="voice"]').setAttribute('aria-checked', S.voice ? 'true' : 'false');
+}
+plusBtn.onclick = (e) => { e.stopPropagation(); openPlus(plusMenu.hidden); };
+document.addEventListener('click', (e) => { if (!plusMenu.hidden && !plusMenu.contains(e.target)) openPlus(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !plusMenu.hidden) { openPlus(false); plusBtn.focus(); } });
+plusMenu.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'picture') { setPicture(picBtn.getAttribute('aria-pressed') !== 'true'); openPlus(false); input.focus(); }
+  else if (act === 'voice') { S.voice = !S.voice; saveSettings(); b.setAttribute('aria-checked', S.voice ? 'true' : 'false'); if (S.voice) { unlockVoice(); speak('Jarvis voice on.'); } else stopSpeaking(); }
+  else if (act === 'plugins') { openPlus(false); fillSettings(); dlg.showModal(); setTimeout(() => $('#plugins').scrollIntoView({ block: 'start' }), 60); }
+  else if (act === 'new') { openPlus(false); if (!busy) newChat(); input.focus(); }
+  else if (act === 'settings') { openPlus(false); fillSettings(); dlg.showModal(); }
+  else if (act === 'setup') { openPlus(false); openSetup(); }
+});
+picBtn.onclick = () => { setPicture(false); input.focus(); };
 document.querySelectorAll('.idea').forEach((b) => { b.onclick = () => send(b.dataset.prompt || b.textContent.trim()); });
 
 // ---------- drawer ----------
@@ -580,7 +619,7 @@ function applyTheme() { document.documentElement.dataset.theme = S.theme; docume
 function fillSettings() {
   $('#sName').value = S.name; $('#sVoice').checked = S.voice; $('#sGreet').checked = S.greet;
   $('#sTheme').value = S.theme; $('#sPick').value = S.pick; $('#sImage').value = S.image;
-  $('#kAnthropic').value = S.keys.anthropic; $('#kOpenai').value = S.keys.openai; $('#kOpenrouter').value = S.keys.openrouter;
+  $('#kAnthropic').value = S.keys.anthropic; $('#kOpenai').value = S.keys.openai; $('#kOpenrouter').value = S.keys.openrouter; $('#kPollinations').value = S.keys.pollinations;
   const box = $('#plugins'); box.innerHTML = '';
   for (const p of PLUGINS) {
     const l = document.createElement('label'); l.className = 'plug';
@@ -594,7 +633,7 @@ function readSettings() {
   S.name = $('#sName').value.trim().slice(0, 40); S.voice = $('#sVoice').checked; S.greet = $('#sGreet').checked;
   S.theme = $('#sTheme').value; S.pick = $('#sPick').value; S.image = $('#sImage').value;
   const keysBefore = JSON.stringify(S.keys);
-  S.keys.anthropic = $('#kAnthropic').value.trim(); S.keys.openai = $('#kOpenai').value.trim(); S.keys.openrouter = $('#kOpenrouter').value.trim();
+  S.keys.anthropic = $('#kAnthropic').value.trim(); S.keys.openai = $('#kOpenai').value.trim(); S.keys.openrouter = $('#kOpenrouter').value.trim(); S.keys.pollinations = $('#kPollinations').value.trim();
   if (JSON.stringify(S.keys) !== keysBefore) { for (const k of Object.keys(modelCache)) delete modelCache[k]; store.set('models', modelCache); }
   document.querySelectorAll('[data-plug]').forEach((c) => { S.plugins[c.dataset.plug] = c.checked; });
   saveSettings(); applyTheme(); setChip(S.pick === 'auto' ? 'Auto' : NAMES[S.pick]);
@@ -604,6 +643,14 @@ $('#setBtn').onclick = () => { fillSettings(); dlg.showModal(); };
 dlg.addEventListener('change', readSettings);
 dlg.addEventListener('close', readSettings);
 $('#testVoice').onclick = () => { unlockVoice(); readSettings(); speak(greeting()); };
+async function checkKey(p) {
+  if (p === 'openrouter') { const r = await fetch('https://openrouter.ai/api/v1/key', { headers: { Authorization: `Bearer ${S.keys.openrouter}` } }); return r.ok; }
+  if (p === 'pollinations' || p === 'free') {
+    const r = await fetch('https://gen.pollinations.ai/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${S.keys.pollinations}` }, body: JSON.stringify({ model: 'openai', max_tokens: 5, messages: [{ role: 'user', content: 'Say ok' }] }) });
+    return r.ok;
+  }
+  return (await listModels(p)).length > 0;
+}
 $('#checkKeys').onclick = async () => {
   readSettings();
   for (const box of document.querySelectorAll('.key')) {
@@ -613,12 +660,12 @@ $('#checkKeys').onclick = async () => {
     delete modelCache[p];
     try {
       let ok = false;
-      if (p === 'openrouter') { const r = await fetch('https://openrouter.ai/api/v1/key', { headers: { Authorization: `Bearer ${S.keys.openrouter}` } }); ok = r.ok; }
-      else ok = (await listModels(p)).length > 0;
+      ok = await checkKey(p);
       st.textContent = ok ? 'Works ✓' : "That key didn't work. Check it and try again.";
     } catch { st.textContent = "Couldn't reach the company to check. Try again on a better connection."; }
   }
 };
+$('#runSetup').onclick = () => { readSettings(); dlg.close(); openSetup(); };
 $('#wipe').onclick = () => {
   if (!confirm('Delete every chat saved on this phone? This can’t be undone.')) return;
   chats = []; saveChats(); newChat();
@@ -630,10 +677,120 @@ $('#phoneBtn').onclick = async () => {
     await loadPhone((p) => { bar.style.width = `${Math.round((p.progress || 0) * 100)}%`; txt.textContent = (p.text || '').slice(0, 80); });
     bar.style.width = '100%'; txt.textContent = 'Ready. It now works with no internet.';
     $('#phoneBtn').textContent = 'On-phone AI is downloaded ✓';
+    if (document.hidden) addAway('Finished downloading the on-phone AI. It now works with no internet', 'cpu');
   } catch (e) {
     txt.textContent = e.message || 'The download stopped. Try again on Wi-Fi.'; $('#phoneBtn').disabled = false;
   }
 };
+
+// ---------- first-run setup ----------
+const SETUP = {
+  pollinations: {
+    title: 'Get your free key',
+    how: ['Open <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> and sign in. It’s free, with no card.', 'Make a <b>publishable</b> key. It starts with pk_.', 'Copy it and paste it below.'],
+    fields: [['pollinations', 'Pollinations key', 'pk_…', 'https://enter.pollinations.ai']],
+  },
+  openrouter: {
+    title: 'Get your free OpenRouter key',
+    how: ['Open <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai</a> and sign in. It’s free.', 'Press <b>Create key</b> and copy it.', 'Paste it below. Free models end in “free” and need no credit.'],
+    fields: [['openrouter', 'OpenRouter key', 'sk-or-…', 'https://openrouter.ai/settings/keys']],
+  },
+  premium: {
+    title: 'Connect Claude or GPT',
+    how: ['Paste a key for either one, or both.', 'A ChatGPT Plus or Claude Pro plan doesn’t include an API key. Keys are paid for on each company’s site.'],
+    fields: [['anthropic', 'Claude API key', 'sk-ant-…', 'https://console.anthropic.com/settings/keys'], ['openai', 'OpenAI (GPT) API key', 'sk-…', 'https://platform.openai.com/api-keys']],
+  },
+  phone: {
+    title: 'Download the on-phone AI',
+    how: ['It’s about 1.4 GB, once, so Wi-Fi is best.', 'After that it works with no internet and no key. It’s slower and simpler than the others.'],
+    fields: [],
+  },
+};
+const setupEl = $('#setup');
+let setupOpt = ''; let setupFirst = false;
+function setupStep(n) {
+  setupEl.querySelectorAll('.setup-step').forEach((sec) => { sec.hidden = Number(sec.dataset.step) !== n; });
+  setupEl.querySelectorAll('.setup-steps i').forEach((d, i) => d.classList.toggle('on', i < n));
+  const f = setupEl.querySelector(`.setup-step[data-step="${n}"] input, .setup-step[data-step="${n}"] .setup-go`);
+  if (f && n !== 2) setTimeout(() => f.focus({ preventScroll: true }), 60);
+}
+function openSetup() {
+  setupFirst = !S.setupDone;
+  $('#setupName').value = S.name || '';
+  setupOpt = '';
+  setupEl.querySelectorAll('.setup-opt').forEach((b) => b.setAttribute('aria-checked', 'false'));
+  if (!navigator.gpu) { const ph = setupEl.querySelector('[data-opt="phone"]'); ph.disabled = true; ph.querySelector('small').textContent = 'This browser can’t run on-phone AI, because it doesn’t support WebGPU.'; }
+  $('#setupNext2').disabled = true;
+  setupEl.hidden = false; setupEl.classList.remove('out');
+  setupStep(1);
+}
+function closeSetup(done) {
+  if (done) { S.setupDone = true; saveSettings(); }
+  setupEl.classList.add('out');
+  setTimeout(() => { setupEl.hidden = true; setupEl.classList.remove('out'); }, 320);
+  $('#hello').textContent = greeting(); setChip(S.pick === 'auto' ? 'Auto' : NAMES[S.pick]);
+  if (done && setupFirst && S.greet) setTimeout(() => showIntro({ firstEver: !store.get('introSeen', 0) }), 340);
+}
+$('#setupNext1').onclick = () => { S.name = $('#setupName').value.trim().slice(0, 40); saveSettings(); setupStep(2); };
+$('#setupName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#setupNext1').click(); } });
+setupEl.querySelector('.setup-opts').addEventListener('click', (e) => {
+  const b = e.target.closest('.setup-opt'); if (!b || b.disabled) return;
+  setupOpt = b.dataset.opt;
+  setupEl.querySelectorAll('.setup-opt').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+  $('#setupNext2').disabled = false;
+});
+$('#setupNext2').onclick = () => {
+  const cfg = SETUP[setupOpt]; if (!cfg) return;
+  $('#setupKeyTitle').textContent = cfg.title;
+  $('#setupHow').innerHTML = cfg.how.map((h) => `<li>${h}</li>`).join('');
+  $('#setupFields').innerHTML = cfg.fields.map(([k, label, ph]) =>
+    `<label><span>${esc(label)}</span><input type="password" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S.keys[k] || '')}" spellcheck="false" autocapitalize="off" autocomplete="off"></label>`).join('');
+  $('#setupTest').textContent = setupOpt === 'phone' ? (S.phoneReady ? 'Check it works' : 'Download and test') : 'Connect and test';
+  $('#setupResult').textContent = ''; $('#setupResult').className = 'setup-result'; $('#setupProg').hidden = true;
+  setupStep(3);
+};
+$('#setupBack').onclick = () => setupStep(2);
+$('#setupTest').onclick = async () => {
+  const btn = $('#setupTest'); const res = $('#setupResult');
+  const say = (t, cls) => { res.textContent = t; res.className = `setup-result${cls ? ` ${cls}` : ''}`; };
+  const fields = [...$('#setupFields').querySelectorAll('input')];
+  for (const f of fields) S.keys[f.dataset.k] = f.value.trim();
+  for (const k of Object.keys(modelCache)) delete modelCache[k]; store.set('models', modelCache);
+  saveSettings();
+  if (fields.length && !fields.some((f) => f.value.trim())) { say('Paste a key first.', 'bad'); return; }
+  btn.disabled = true;
+  try {
+    if (setupOpt === 'phone') {
+      const prog = $('#setupProg'); const bar = prog.querySelector('div'); const txt = prog.querySelector('span'); prog.hidden = false;
+      say('Downloading. Keep this screen open.');
+      await loadPhone((p) => { bar.style.width = `${Math.round((p.progress || 0) * 100)}%`; txt.textContent = (p.text || '').slice(0, 60); });
+      bar.style.width = '100%';
+      S.pick = 'auto';
+    } else {
+      say('Checking…');
+      const good = []; const bad = [];
+      for (const f of fields) {
+        if (!f.value.trim()) continue;
+        const k = f.dataset.k;
+        let ok = false;
+        try { ok = await checkKey(k); } catch { ok = false; }
+        (ok ? good : bad).push(k === 'pollinations' ? 'Pollinations' : NAMES[k]);
+      }
+      if (!good.length) throw new ApiError(`${bad.join(' and ')} didn’t accept that key. Check you copied all of it.`, 401);
+      if (bad.length) say(`${good.join(' and ')} works. ${bad.join(' and ')} didn’t accept its key, so I’ll skip it.`, 'ok');
+      S.pick = 'auto';
+    }
+    saveSettings();
+    const where = setupOpt === 'phone' ? 'The on-phone AI is ready, even with no internet.' : setupOpt === 'pollinations' ? 'Free AI and free pictures are connected.' : setupOpt === 'openrouter' ? 'Free OpenRouter models are connected.' : 'Your own AI is connected, and I’ll pick the best one for each message.';
+    $('#setupDoneTitle').textContent = `You’re all set${S.name ? `, ${S.name}` : ''}.`;
+    $('#setupDoneSub').textContent = where;
+    setupStep(4);
+  } catch (e) {
+    say(e instanceof TypeError ? 'Couldn’t reach the company to check. Check your internet and try again.' : (e.message || 'That didn’t work. Try again.'), 'bad');
+  } finally { btn.disabled = false; }
+};
+$('#setupFinish').onclick = () => closeSetup(true);
+$('#setupSkip').onclick = () => { S.name = S.name || $('#setupName').value.trim().slice(0, 40); closeSetup(true); };
 
 // ---------- install ----------
 let installEvt = null;
@@ -653,17 +810,78 @@ setChip(S.pick === 'auto' ? 'Auto' : NAMES[S.pick]);
 $('#hello').textContent = greeting();
 newChat();
 if (chats.length && Date.now() - chats[0].updated < 6 * 3600e3) openChat(chats[0].id);
-// On the start screen the big greeting already says hello, so the banner only shows over a reopened chat.
-if (S.greet && !$('#empty').hidden) {
-  $('#hello').classList.add('sayable'); $('#hello').title = 'Say it out loud'; $('#hello').onclick = () => { unlockVoice(); speak(greeting()); };
-} else if (S.greet) {
-  const ban = $('#banner');
-  ban.innerHTML = `<span class="ic i-mic"></span><span class="ban-text">${esc(greeting())}</span><button type="button" class="icon-btn" id="sayHi" aria-label="Say it out loud"><span class="ic i-speaker"></span></button><button type="button" class="icon-btn" id="byeBan" aria-label="Close"><span class="ic i-x"></span></button>`;
-  ban.hidden = false;
-  $('#sayHi').onclick = () => { unlockVoice(); speak(greeting()); };
-  $('#byeBan').onclick = () => { ban.hidden = true; };
-  setTimeout(() => { ban.hidden = true; }, 12000);
+// ---------- welcome: startup animation and Jarvis ----------
+const APP_VERSION = '3.2';
+const NEWS = 'Updated the app: a new plus button and this welcome';
+function addAway(text, ic = 'check') {
+  const list = store.get('away', []); list.push({ t: Date.now(), text, ic }); store.set('away', list.slice(-6));
 }
+function joinList(xs) { return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`; }
+let introTimer = 0;
+function closeIntro() {
+  const el = $('#intro'); if (el.hidden || el.classList.contains('out')) return;
+  clearTimeout(introTimer); el.classList.add('out');
+  setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 430);
+}
+function showIntro({ firstEver = false } = {}) {
+  store.set('introSeen', Date.now());
+  const items = store.get('away', []); store.set('away', []);
+  const name = S.name ? `, ${S.name}` : '';
+  const title = firstEver ? `Welcome${name}.` : `Welcome back${name}.`;
+  const lines = items.map((x) => x.text);
+  const said = lines.length
+    ? `${title} While you were gone, I ${joinList(lines.map((l) => l.charAt(0).toLowerCase() + l.slice(1)))}.`
+    : `Welcome${name}.`;
+  const el = $('#intro'); const tEl = $('#introTitle'); const list = $('#introList'); const hint = $('#introHint');
+  list.replaceChildren(); hint.classList.remove('show'); tEl.textContent = '';
+  if (!lines.length && !S.name) {
+    const li = document.createElement('li'); li.append(icon('sliders', true), document.createTextNode('Add your name in Settings and I’ll greet you by it.')); list.append(li); li.style.animationDelay = '2.6s';
+  }
+  items.filter(Boolean).forEach((x, i) => {
+    const li = document.createElement('li'); li.append(icon(x.ic || 'check', true), document.createTextNode(x.text));
+    li.style.animationDelay = `${2.4 + i * 0.18}s`; list.append(li);
+  });
+  el.hidden = false; el.classList.remove('out');
+  const shown = lines.length ? title : `Welcome${name}.`;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0;
+  const type = () => { tEl.innerHTML = `${esc(shown.slice(0, i))}<span class="cur"></span>`; if (i++ < shown.length) setTimeout(type, 38); };
+  setTimeout(type, reduce ? 0 : 1500);
+  // Phones only allow speech after a tap, so try now and offer a tap if it didn't start.
+  let spoke = false;
+  const sayIt = () => { if (spoke) return; spoke = true; unlockVoice(); speak(said); };
+  setTimeout(() => {
+    if ('speechSynthesis' in window) {
+      try { if (voice) { const u = new SpeechSynthesisUtterance(speakable(said)); u.voice = voice; u.pitch = 0.45; u.rate = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch {}
+      setTimeout(() => {
+        if (speechSynthesis.speaking) { spoke = true; introTimer = setTimeout(closeIntro, 5200 + lines.length * 1600); }
+        else { hint.classList.add('show'); introTimer = setTimeout(closeIntro, 12000); }
+      }, 450);
+    } else introTimer = setTimeout(closeIntro, 3800 + lines.length * 1200);
+  }, reduce ? 200 : 1700);
+  el.onclick = () => {
+    if (!spoke && 'speechSynthesis' in window) { sayIt(); hint.classList.remove('show'); clearTimeout(introTimer); introTimer = setTimeout(closeIntro, 2600 + lines.length * 1500); return; }
+    closeIntro();
+  };
+}
+window.addEventListener('keydown', (e) => { if (!$('#intro').hidden && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#intro').click(); } });
+
+const usedBefore = !!(store.get('seen', 0) || localStorage.getItem(PREFIX + 'chats') || localStorage.getItem(PREFIX + 'settings'));
+const firstEver = !usedBefore;
+if (usedBefore && S.seenVersion !== APP_VERSION) addAway(NEWS, 'reload');
+S.seenVersion = APP_VERSION; saveSettings();
+if (!S.setupDone) openSetup();
+else if (S.greet) showIntro({ firstEver });
+store.set('seen', Date.now());
+// Coming back after a while plays the welcome again.
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); store.set('seen', hiddenAt); return; }
+  if (!setupEl.hidden) return;
+  if (S.greet && hiddenAt && Date.now() - hiddenAt > 20 * 60e3) showIntro();
+  else if (store.get('away', []).length && hiddenAt && S.greet) showIntro();
+  store.set('seen', Date.now());
+});
 
 // Hooks for the automatic checks.
-window.__assili = { md, kind, wantsPicture, order, pickModel, send, S, get current() { return current; }, speakable, trimHistory };
+window.__assili = { openSetup, showIntro, closeIntro, addAway, setPicture, md, kind, wantsPicture, order, pickModel, send, S, get current() { return current; }, speakable, trimHistory };
