@@ -1,0 +1,87 @@
+# Builds the Assili AI installers and attaches them to a GitHub release.
+#
+# How to use it: publish a new release on GitHub with a tag like v3.1.0.
+# This runs by itself and adds the installers to that release about
+# 15 to 30 minutes later. The download buttons on the Assili AI page
+# always point to the newest release, so they update on their own.
+#
+# To rebuild the installers for a release that already exists, open the
+# Actions tab, pick "Build installers", press "Run workflow" and type its tag.
+
+name: Build installers
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release to attach the installers to (for example v3.1.0)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installers-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            target: --win
+            files: release/Assili-AI-Setup.exe
+          - name: Mac
+            os: macos-latest
+            target: --mac
+            files: release/Assili-AI-mac-*.zip
+          - name: Linux
+            os: ubuntu-latest
+            target: --linux
+            files: release/Assili-AI-linux-*.AppImage release/Assili-AI-linux-*.deb
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Use the release tag as the app version
+        run: |
+          v="${TAG#[vV]}"
+          if [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+].*)?$ ]]; then
+            npm version "$v" --no-git-tag-version --allow-same-version
+          else
+            echo "::warning::Tag $TAG is not like v1.2.3, so the app keeps the version in package.json"
+          fi
+
+      - name: Test
+        if: runner.os == 'Linux'
+        run: npm test
+
+      - name: Build
+        run: npx electron-builder ${{ matrix.target }} --publish never
+
+      - name: Attach to the release
+        run: gh release upload "$TAG" ${{ matrix.files }} --clobber --repo "$GITHUB_REPOSITORY"

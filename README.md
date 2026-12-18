@@ -55,3 +55,11 @@ On Windows press **More info**, then **Run anyway**. On a Mac, right-click the a
     npx electron-builder --win portable --x64     # release/Assili AI-x64.exe
 
 The app reads the FreeLLMAPI address and key from Claude Code's own settings (`%USERPROFILE%\.claude\settings.json`, `env.ANTHROPIC_BASE_URL` and `env.ANTHROPIC_AUTH_TOKEN`), and falls back to http://127.0.0.1:31415. Chats are kept in `%APPDATA%\Assili AI\chats.json`, the same place as before. Made pictures go in `%APPDATA%\Assili AI\images`, attachments in `%APPDATA%\Assili AI\attachments`, and what Smart pick has learned in `%APPDATA%\Assili AI\model-stats.json`.
+
+## Publishing a new version
+
+1. Push the changes to `main`.
+2. On GitHub, open **Releases**, press **Draft a new release**, type a new tag like `v3.1.0` and press **Publish release**.
+3. The **Build installers** workflow builds the Windows, Mac and Linux installers and attaches them to that release, about 15 to 30 minutes later. The app takes its version from the tag.
+
+The download buttons on the website always point to the newest release, so they need no change.
