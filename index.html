@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: preview:; frame-src preview:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Assili AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="titlebar side-top">
+      <div class="lights">
+        <button class="light close" data-win="close" title="Close" aria-label="Close"></button>
+        <button class="light min" data-win="min" title="Minimize" aria-label="Minimize"></button>
+        <button class="light max" data-win="max" title="Zoom" aria-label="Zoom"></button>
+      </div>
+      <button id="new" class="icon-btn" title="New chat (Ctrl+N)" aria-label="New chat">✎</button>
+    </div>
+    <input id="search" type="search" placeholder="Search chats" aria-label="Search chats">
+    <nav id="chats" aria-label="Chats"></nav>
+    <div class="side-foot">
+      <button id="setupBtn" class="foot-btn" title="Set up the AI: free models, Claude Code and your own accounts">⚙ Setup</button>
+      <button id="pluginsBtn" class="foot-btn" title="Plugins: extra skills for coding, games and websites">🧩 Plugins</button>
+      <button id="jarvisBtn" class="foot-btn" title="Jarvis: your name, the deep voice and your email greeting">🎙 Jarvis</button>
+      <button id="theme" class="foot-btn" title="Theme">System</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header class="titlebar topbar">
+      <div id="title" contenteditable="true" spellcheck="false" aria-label="Chat title">New chat</div>
+      <button id="folder" class="pill" title="Working folder"><span class="pill-icon">📁</span><span id="folderName">Home</span></button>
+      <div class="spacer"></div>
+      <label class="switch" title="Let Claude create and edit files in the working folder">
+        <input id="edits" type="checkbox"><span class="track"><span class="knob"></span></span><span class="switch-text">Edit files</span>
+      </label>
+      <select id="model" title="Which model answers" aria-label="Model">
+        <option value="smart">Smart pick (best model per task)</option>
+        <option value="">FreeLLMAPI Auto</option>
+      </select>
+      <button id="export" class="icon-btn" title="Export chat as Markdown" aria-label="Export chat">⤓</button>
+    </header>
+    <section id="messages" aria-live="polite"></section>
+    <footer id="composer">
+      <div id="flash" role="status" hidden></div>
+      <div class="box">
+        <div id="attachments" hidden></div>
+        <div class="box-row">
+          <button id="attach" class="tool-btn" title="Attach files or pictures (you can also paste or drop them)" aria-label="Attach files">📎</button>
+          <button id="imgMode" class="tool-btn" title="Make a picture with an image model" aria-label="Make a picture" aria-pressed="false">🖼️</button>
+          <textarea id="input" rows="1" placeholder="Message Claude" aria-label="Message"></textarea>
+          <button id="send" aria-label="Send">↑</button>
+        </div>
+      </div>
+      <div class="hint">Enter to send · Shift+Enter for a new line · Paste or drop pictures and files</div>
+    </footer>
+  </main>
+
+  <aside id="preview" hidden>
+    <div id="pvResize" title="Drag to resize · Double-click to reset" aria-hidden="true"></div>
+    <div class="titlebar pv-bar">
+      <span id="pvTitle">Preview</span>
+      <div class="spacer"></div>
+      <button id="pvReload" class="icon-btn" title="Reload preview" aria-label="Reload preview">↻</button>
+      <button id="pvPop" class="icon-btn" title="Open in its own big window" aria-label="Open in its own window">⧉</button>
+      <button id="pvSave" class="pill" hidden title="Save this page as a file">Save</button>
+      <button id="pvOpen" class="pill" hidden>Open in browser</button>
+      <button id="pvClose" class="icon-btn" title="Close preview" aria-label="Close preview">×</button>
+    </div>
+    <div id="pvErrors" role="alert" hidden></div>
+    <iframe id="pvFrame" title="Preview" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-popups" allow="fullscreen; gamepad; autoplay"></iframe>
+  </aside>
+
+  <div id="setup" class="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="setup-box">
+      <div class="setup-head">
+        <h2 id="setupTitle">Set up Assili AI</h2>
+        <button id="setupClose" class="icon-btn" title="Close" aria-label="Close">×</button>
+      </div>
+      <div id="setupBody" class="setup-body"></div>
+      <progress id="setupProgress" max="100" value="0" hidden></progress>
+      <pre id="setupLog" class="setup-log" hidden></pre>
+      <div class="setup-foot"><button id="setupDone" class="setup-go">Start chatting</button></div>
+    </div>
+  </div>
+  <script src="lib.js"></script>
+  <script src="renderer.js"></script>
+  <div id="plugins" class="setup" hidden role="dialog" aria-modal="true" aria-labelledby="pluginsTitle">
+    <div class="setup-box">
+      <div class="setup-head">
+        <h2 id="pluginsTitle">Plugins</h2>
+        <button id="pluginsClose" class="icon-btn" title="Close" aria-label="Close">×</button>
+      </div>
+      <div id="pluginsBody" class="setup-body"></div>
+      <div class="setup-foot"><button id="pluginsDone" class="setup-go">Done</button></div>
+    </div>
+  </div>
+  <script src="setup-ui.js"></script>
+  <script src="plugins-ui.js"></script>
+  <div id="jarvis" class="setup" hidden role="dialog" aria-modal="true" aria-labelledby="jarvisTitle">
+    <div class="setup-box">
+      <div class="setup-head">
+        <h2 id="jarvisTitle">Jarvis</h2>
+        <button id="jarvisClose" class="icon-btn" title="Close" aria-label="Close">×</button>
+      </div>
+      <div class="setup-body">
+        <div class="setup-card">
+          <div class="setup-title">You</div>
+          <label class="field">What should I call you?<input id="jvName" type="text" maxlength="30" placeholder="Your first name" autocomplete="given-name"></label>
+          <label class="plugin-row"><input id="jvVoice" type="checkbox"><span class="setup-text"><span class="setup-title">Read replies out loud in a deep voice</span><span class="setup-detail" id="jvVoiceInfo">Uses your computer's own voices.</span></span></label>
+          <label class="plugin-row"><input id="jvGreet" type="checkbox"><span class="setup-text"><span class="setup-title">Greet me when the app opens</span><span class="setup-detail">Says hello by name, with your unread emails if you connect your inbox.</span></span></label>
+          <div class="setup-actions"><button id="jvTestVoice" class="pill">Test the voice</button><button id="jvBrief" class="pill">Brief me now</button></div>
+        </div>
+        <div class="setup-card">
+          <div class="setup-title">Your email (optional)</div>
+          <div class="setup-detail">Jarvis only reads how many emails are unread and who the newest are from. Your mail stays on this computer and is never sent to an AI.</div>
+          <label class="field">Email address<input id="jvEmail" type="email" maxlength="120" placeholder="you@gmail.com" autocomplete="email"></label>
+          <div id="jvHelp" class="setup-detail"></div>
+          <label class="field">App password<input id="jvPass" type="password" maxlength="64" placeholder="16-letter app password, not your normal password" autocomplete="off"></label>
+          <label class="field">Mail server (IMAP)<input id="jvHost" type="text" maxlength="120" placeholder="imap.gmail.com"></label>
+          <div class="setup-actions"><button id="jvTest" class="pill">Save and check my inbox</button><button id="jvForget" class="pill">Disconnect email</button></div>
+          <div id="jvResult" class="setup-note" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="setup-foot"><button id="jarvisDone" class="setup-go">Done</button></div>
+    </div>
+  </div>
+  <script src="jarvis-ui.js"></script>
+</body>
+</html>

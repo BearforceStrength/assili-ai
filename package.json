@@ -1,0 +1,130 @@
+{
+  "name": "assili-ai",
+  "version": "3.0.0",
+  "description": "Assili AI: a free desktop AI app for chat, code, games, websites and pictures. Works with no key using AI on your own computer.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test.js",
+    "dist": "electron-builder --win portable --arm64 --x64"
+  },
+  "author": "Thomas",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "png-to-ico": "^2.1.8",
+    "resedit": "^2.0.3"
+  },
+  "productName": "Assili AI",
+  "private": true,
+  "build": {
+    "appId": "ai.assili.app",
+    "productName": "Assili AI",
+    "files": [
+      "main.js",
+      "prompts.js",
+      "preload.js",
+      "router.js",
+      "lib.js",
+      "setup.js",
+      "setup-ui.js",
+      "plugins.js",
+      "plugins-ui.js",
+      "mail.js",
+      "jarvis-ui.js",
+      "renderer.js",
+      "index.html",
+      "style.css",
+      "icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "afterPack": "build/after-pack.js",
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Assili AI",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Assili-AI-Setup.exe",
+      "uninstallDisplayName": "Assili AI"
+    },
+    "publish": null,
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "artifactName": "Assili-AI-mac-${arch}.zip"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "Utility",
+      "artifactName": "Assili-AI-linux-${arch}.${ext}",
+      "maintainer": "Assili AI <assili-ai@users.noreply.github.com>",
+      "synopsis": "Chat app for Claude Code and free AI models",
+      "executableName": "assili-ai"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    }
+  },
+  "homepage": "https://github.com/tashfeenahmed/freellmapi",
+  "dependencies": {
+    "imapflow": "^2.15.0"
+  }
+}

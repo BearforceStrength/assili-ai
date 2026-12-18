@@ -4,11 +4,22 @@ A free desktop AI app for Windows, Mac and Linux: chat, code, games, websites an
 It works with no key, using AI on your own computer through Ollama, and can also use FreeLLMAPI,
 your Claude plan, or your own API keys. Site: https://assili-ai.vercel.app
 
+## Download
+Get the newest version from [Releases](https://github.com/BearforceStrength/assili-ai/releases/latest):
+- **Windows:** Assili-AI-Setup.exe (Intel, AMD and ARM)
+- **Mac:** Assili-AI-mac-arm64.zip (Apple silicon) or Assili-AI-mac-x64.zip (Intel)
+- **Linux:** AppImage or .deb, x64 or ARM
+
+The apps aren't signed yet, so Windows SmartScreen and macOS show a warning the first time.
+On Windows press **More info**, then **Run anyway**. On a Mac, right-click the app and choose **Open**.
+
 ## What's new in 3.0
 - New name and icon: Assili AI. Old ClaudeMac chats and settings are copied over on first run.
 - Free AI with no key: setup installs Ollama and the model that fits the computer's memory.
 - Plugins menu: Careful Coder, Game Studio, Website Pro, Test Writer, Explain Simply, Browser Control, Live Library Docs.
 - First-run setup on Windows, Mac and Linux.
+- Jarvis: replies read out loud in a deep voice, a greeting by name, and an optional unread-email brief from your own inbox (IMAP with an app password; mail stays on your computer).
+- Hacker theme: green-on-black terminal look, next to System, Light and Dark.
 
 ## What's new in 2.2
 
