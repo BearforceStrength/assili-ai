@@ -40,8 +40,10 @@ jobs:
             target: --win
             files: release/Assili-AI-Setup.exe
           - name: Mac
-            os: macos-latest
-            target: --mac
+            # Built on Linux: GitHub's Mac machines were often too busy to start.
+            # The zips are unsigned either way, so a Mac isn't needed.
+            os: ubuntu-latest
+            target: --mac zip --x64 --arm64
             files: release/Assili-AI-mac-*.zip
           - name: Linux
             os: ubuntu-latest
