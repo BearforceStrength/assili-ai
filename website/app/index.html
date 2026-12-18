@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" data-theme="hacker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Assili AI</title>
+<meta name="description" content="Free AI on your phone that builds games, websites and pictures with you. No key needed.">
+<meta name="theme-color" content="#020604">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Assili AI">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.run https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; frame-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button class="icon-btn" id="menuBtn" aria-label="Your chats">☰</button>
+    <div class="title">
+      <span class="brand">Assili AI</span>
+      <span id="modelChip" class="chip">Auto</span>
+    </div>
+    <button class="icon-btn" id="newBtn" aria-label="New chat">＋</button>
+    <button class="icon-btn" id="setBtn" aria-label="Settings">⚙</button>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main id="messages" aria-live="polite">
+    <section id="empty">
+      <div class="logo">▲</div>
+      <h1 id="hello">What are we building today?</h1>
+      <p class="sub">Free AI that makes games, websites and pictures. No key needed.</p>
+      <div class="ideas">
+        <button class="idea">Make a snake game I can play with touch</button>
+        <button class="idea">Build a website for a phone repair shop</button>
+        <button class="idea">Draw a neon tiger in a cyberpunk city</button>
+        <button class="idea">Explain how a for loop works</button>
+      </div>
+      <p id="installTip" class="tip" hidden></p>
+    </section>
+  </main>
+
+  <form id="composer" autocomplete="off">
+    <button type="button" class="icon-btn" id="picBtn" aria-pressed="false" aria-label="Make a picture" title="Make a picture">🖼</button>
+    <textarea id="input" rows="1" placeholder="Ask Assili AI…" enterkeyhint="send"></textarea>
+    <button type="submit" class="send" id="sendBtn" aria-label="Send">➤</button>
+  </form>
+</div>
+
+<aside id="drawer" hidden>
+  <div class="drawer-panel">
+    <div class="drawer-head"><b>Your chats</b><button class="icon-btn" id="closeDrawer" aria-label="Close">✕</button></div>
+    <button class="wide" id="newBtn2">＋ New chat</button>
+    <ul id="chatList"></ul>
+    <p class="tip">Chats are saved on this phone only.</p>
+  </div>
+</aside>
+
+<dialog id="settings">
+  <form method="dialog" class="sheet">
+    <div class="sheet-head"><b>Settings</b><button class="icon-btn" value="close" aria-label="Close">✕</button></div>
+
+    <h3>You</h3>
+    <label class="field">Your name, so Jarvis can greet you<input id="sName" maxlength="40" placeholder="Thomas"></label>
+    <label class="row"><input type="checkbox" id="sVoice"> Read replies out loud in a deep voice</label>
+    <label class="row"><input type="checkbox" id="sGreet"> Greet me when I open the app</label>
+    <button type="button" class="pill" id="testVoice">🔊 Test the voice</button>
+    <label class="field">Look
+      <select id="sTheme"><option value="hacker">Hacker</option><option value="dark">Dark</option><option value="light">Light</option></select>
+    </label>
+
+    <h3>Which AI</h3>
+    <label class="field">AI to use
+      <select id="sPick">
+        <option value="auto">Auto: best one for each message</option>
+        <option value="anthropic">Claude (your key)</option>
+        <option value="openai">GPT (your key)</option>
+        <option value="openrouter">Free models on OpenRouter (free key)</option>
+        <option value="free">Free AI, no key</option>
+        <option value="phone">On this phone</option>
+      </select>
+    </label>
+    <p class="tip" id="freeInfo">Free AI with no key works straight away, with limits: one message every 30 seconds and about 100 a day on each network. Add a key below for faster, smarter answers.</p>
+
+    <h3>Your own keys <span class="muted">(optional)</span></h3>
+    <p class="tip">Keys stay on this phone. Each one is only ever sent to its own company, and Assili AI never sees it.</p>
+    <div class="key" data-p="anthropic">
+      <label class="field">Claude API key <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">get one</a><input type="password" id="kAnthropic" placeholder="sk-ant-…" spellcheck="false" autocapitalize="off"></label>
+      <span class="kstat"></span>
+    </div>
+    <div class="key" data-p="openai">
+      <label class="field">OpenAI (GPT) API key <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">get one</a><input type="password" id="kOpenai" placeholder="sk-…" spellcheck="false" autocapitalize="off"></label>
+      <span class="kstat"></span>
+    </div>
+    <div class="key" data-p="openrouter">
+      <label class="field">OpenRouter key, free to make <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">get one</a><input type="password" id="kOpenrouter" placeholder="sk-or-…" spellcheck="false" autocapitalize="off"></label>
+      <span class="kstat"></span>
+    </div>
+    <p class="tip">A ChatGPT Plus or Claude Pro subscription doesn't include an API key. API keys are paid for separately on each company's site.</p>
+    <button type="button" class="pill" id="checkKeys">Save and check keys</button>
+
+    <h3>Pictures</h3>
+    <label class="field">Picture maker
+      <select id="sImage"><option value="free">Free, no key (768 px, small logo)</option><option value="openai">OpenAI, with your key (charged to your OpenAI account)</option></select>
+    </label>
+
+    <h3>Plugins</h3>
+    <div id="plugins"></div>
+
+    <h3>AI on this phone</h3>
+    <p class="tip" id="phoneInfo">Downloads a small AI (about 1.4 GB, once) that then runs on this phone with no internet and no limits. It's slower and simpler than the others. Wi-Fi recommended.</p>
+    <button type="button" class="pill" id="phoneBtn">Download on-phone AI</button>
+    <div class="progress" id="phoneProg" hidden><div></div><span></span></div>
+
+    <h3>Install</h3>
+    <button type="button" class="pill" id="installBtn" hidden>Add to home screen</button>
+    <p class="tip" id="installHow"></p>
+
+    <h3>Your data</h3>
+    <button type="button" class="pill danger" id="wipe">Delete all chats on this phone</button>
+    <p class="tip">Free AI and pictures run on Pollinations.ai. On-phone AI uses WebLLM. Messages go only to the AI you use.</p>
+  </form>
+</dialog>
+
+<div id="preview" hidden>
+  <div class="preview-bar">
+    <b>Preview</b>
+    <span id="prevErr" class="err" hidden></span>
+    <button class="pill" id="prevFix" hidden>Fix this error</button>
+    <button class="icon-btn" id="prevClose" aria-label="Close preview">✕</button>
+  </div>
+  <iframe id="prevFrame" title="Preview" sandbox="allow-scripts allow-pointer-lock allow-forms allow-modals allow-popups" allow="fullscreen; gamepad; autoplay"></iframe>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

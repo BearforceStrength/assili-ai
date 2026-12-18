@@ -56,6 +56,17 @@ On Windows press **More info**, then **Run anyway**. On a Mac, right-click the a
 
 The app reads the FreeLLMAPI address and key from Claude Code's own settings (`%USERPROFILE%\.claude\settings.json`, `env.ANTHROPIC_BASE_URL` and `env.ANTHROPIC_AUTH_TOKEN`), and falls back to http://127.0.0.1:31415. Chats are kept in `%APPDATA%\Assili AI\chats.json`, the same place as before. Made pictures go in `%APPDATA%\Assili AI\images`, attachments in `%APPDATA%\Assili AI\attachments`, and what Smart pick has learned in `%APPDATA%\Assili AI\model-stats.json`.
 
+## Phone version
+
+Open [assili-ai.vercel.app/app](https://assili-ai.vercel.app/app/) on a phone and add it to the home screen. It runs in the browser, so it has no installer.
+
+- **No key:** free AI and pictures from Pollinations.ai, with their limits (about one message every 30 seconds and 100 a day per network, pictures one every 45 seconds at 768 px).
+- **On the phone:** an optional small AI (Qwen3 0.6B through WebLLM, about 1.4 GB once) that runs with no internet. It needs a browser with WebGPU.
+- **Your own keys:** Claude, OpenAI (GPT) and OpenRouter. Keys are kept in that browser only and sent only to their own company.
+- **Not on the phone:** Claude Code, Ollama, FreeLLMAPI and the email greeting, which need a computer.
+
+Test it with `xvfb-run -a npx electron e2e/web-app.js` (uses mock AI services).
+
 ## Publishing a new version
 
 1. Push the changes to `main`.

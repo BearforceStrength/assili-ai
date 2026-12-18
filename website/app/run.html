@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title></head>
+<body style="margin:0;font-family:system-ui;color:#555;display:grid;place-items:center;min-height:100vh">Loading…
+<script>
+// Runs code from Assili AI in a sandboxed frame with no access to the app's
+// chats or keys. Errors are passed back so the app can offer a fix.
+window.addEventListener('message', function (e) {
+  if (e.source !== parent || !e.data || typeof e.data.assiliRun !== 'string') return;
+  var guard = '<script>(function(){function send(m){try{parent.postMessage({assiliError:String(m)},"*")}catch(_){}}' +
+    'window.addEventListener("error",function(ev){send((ev.message||"Error")+(ev.lineno?" (line "+ev.lineno+")":""))});' +
+    'window.addEventListener("unhandledrejection",function(ev){send("Unhandled promise: "+((ev.reason&&ev.reason.message)||ev.reason))});})();<\/script>';
+  var html = e.data.assiliRun;
+  var m = html.match(/<head[^>]*>/i);
+  html = m ? html.replace(m[0], m[0] + guard) : guard + html;
+  document.open(); document.write(html); document.close();
+}, { once: true });
+</script>
+</body></html>
